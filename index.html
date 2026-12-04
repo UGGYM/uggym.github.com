@@ -16,7 +16,8 @@
 <script>
 /* ======== NASTAVENIA – vyplň po nasadení (viď NÁVOD) ======== */
 window.APP_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycby_4gotGsWB4wVpZp29Kp403hqINaYv0bf74yXP2N6bGzGH5OPwo6wqXxYCi3hdxJZ6/exec',  ONESIGNAL_APP_ID: '1a177e5d-54fe-4cb1-9468-6cfb7fef967c',   // App ID z OneSignal
+  API_URL: 'https://script.google.com/macros/s/AKfycby_4gotGsWB4wVpZp29Kp403hqINaYv0bf74yXP2N6bGzGH5OPwo6wqXxYCi3hdxJZ6/exec',
+  ONESIGNAL_APP_ID: '1a177e5d-54fe-4cb1-9468-6cfb7fef967c',
 };
 </script>
 
@@ -145,6 +146,64 @@ details.sec>.body{padding:0 14px 14px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .poster{display:none}
+/* spinner */
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;vertical-align:middle}
+.btn.acc .spin{border-color:rgba(0,0,0,.18);border-top-color:var(--acc-tx)}
+.spin.lg{width:34px;height:34px;border-width:3.5px}
+.spin-wrap{display:flex;justify-content:center;align-items:center;padding:26px}
+.spin-page{display:flex;justify-content:center;align-items:center;min-height:70vh}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* avatars */
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.xs{width:22px;height:22px;font-size:10px}
+.av.xl{width:64px;height:64px;font-size:24px}
+.av-edit{position:relative;cursor:pointer;flex:none}
+.av-edit .cam{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--card2);border:2px solid var(--card);display:grid;place-items:center;font-size:12px}
+.tl-name{display:flex;align-items:center;gap:6px}
+.tl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* sort arrow */
+.seg button .dir{font-size:11px;margin-left:3px;opacity:.8}
+/* toggles */
+.tg{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tg:last-child{border-bottom:0}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;background:#3a404a;border-radius:999px;transition:.15s;cursor:pointer}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--acc)}
+.sw input:checked+i::after{transform:translateX(18px);background:#14180a}
+/* feed */
+.post{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.post-body{line-height:1.45;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere}
+.post-body h3{font-size:18px;margin:4px 0 6px;letter-spacing:-.2px}
+.post-body h4{font-size:15.5px;margin:4px 0 4px}
+.post-body p,.post-body div{margin:0 0 6px}
+.post-body ul,.post-body ol{margin:4px 0 6px;padding-left:22px}
+.post-body.clamp{max-height:calc(1.45em * 7);overflow:hidden;position:relative}
+.post-body.clamp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;background:linear-gradient(rgba(21,24,29,0),var(--card))}
+.more{background:none;border:0;color:var(--acc);font-weight:700;font-size:13.5px;padding:6px 0 0;cursor:pointer}
+.poll{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.poll-q{font-weight:750;margin-bottom:8px}
+.popt{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;overflow:hidden;font-weight:600}
+.popt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(198,244,50,.16);z-index:0}
+.popt.mine{border-color:var(--acc)}
+.popt.mine .fill{background:rgba(198,244,50,.3)}
+.popt span{position:relative;z-index:1}
+.popt .pct{float:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.popt .who{display:block;font-weight:500;font-size:11.5px;color:var(--mut);margin-top:2px}
+/* editor */
+.ed-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ed-tools button{border:1px solid var(--line);background:var(--bg);border-radius:9px;min-width:38px;height:36px;padding:0 10px;cursor:pointer;font-weight:700}
+.ed-tools button.on{border-color:var(--acc);color:var(--acc)}
+.ed{min-height:150px;max-height:45vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;line-height:1.45}
+.ed:focus{border-color:var(--acc)}
+.ed:empty::before{content:attr(data-ph);color:var(--mut)}
+.ed h3{font-size:18px;margin:4px 0 6px}.ed p,.ed div{margin:0 0 6px}.ed ul,.ed ol{padding-left:22px;margin:4px 0}
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.emojis button{background:none;border:0;font-size:22px;padding:4px;cursor:pointer;border-radius:8px}
+.emojis button:active{background:var(--card2)}
 @media print{body *{visibility:hidden}.poster,.poster *{visibility:visible}.poster{display:block!important;position:fixed;inset:0;background:#fff;color:#000;text-align:center;padding:40px}}
 </style>
 </head>
@@ -198,7 +257,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
              set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
              del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
-const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memQ: '', wantCheckin: /[?&]checkin/.test(location.search), push: { ready: false, on: false } };
+const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, wantCheckin: /[?&]checkin/.test(location.search), push: { ready: false, on: false } };
 
 /* ---------- utils ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -235,6 +294,12 @@ const STATUS = {
   entries: m => ['st-entries', m.entries + ' ' + (m.entries === 1 ? 'vstup' : m.entries < 5 ? 'vstupy' : 'vstupov')],
   none: m => ['st-none', 'Bez členstva'],
 };
+const spin = lg => '<span class="spin' + (lg ? ' lg' : '') + '"></span>';
+const spinBlock = () => '<div class="spin-wrap">' + spin(true) + '</div>';
+function avHtml(key, name, cls) {
+  const src = key && S.av[key];
+  return '<div class="av' + (cls ? ' ' + cls : '') + '">' + (src ? '<img src="' + src + '" alt="">' : esc(ini(name))) + '</div>';
+}
 const chip = m => { const s = (STATUS[m.status] || STATUS.none)(m); return '<span class="chip ' + s[0] + '">' + esc(s[1]) + '</span>'; };
 
 /* ---------- API ---------- */
@@ -277,7 +342,7 @@ function ask(text, okLabel, danger) {
     sh.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; closeSheet(); res(a.dataset.a === 'yes'); });
   });
 }
-function busy(btn, on) { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = '…'; } else if (btn.dataset.t) btn.innerHTML = btn.dataset.t; }
+function busy(btn, on) { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = spin(); } else if (btn.dataset.t) btn.innerHTML = btn.dataset.t; }
 
 /* ---------- LOGIN ---------- */
 function renderLogin(msg) {
@@ -316,7 +381,7 @@ function logout(expired) {
 /* ---------- BOOT ---------- */
 async function boot() {
   if (!S.token) return renderLogin();
-  $('#app').innerHTML = '<div class="wrap"><p class="sub center" style="margin-top:40vh">Načítavam…</p></div>';
+  $('#app').innerHTML = '<div class="spin-page">' + spin(true) + '</div>';
   try { await refresh(true); } catch (e) { if (e.message !== 'AUTH') $('#app').innerHTML = '<div class="wrap center" style="margin-top:30vh"><p>Nepodarilo sa načítať dáta.</p><button class="btn acc" onclick="location.reload()">Skúsiť znova</button></div>'; return; }
   $('#nav').classList.remove('hide');
   $('#navAdmin').classList.toggle('hide', S.st.me.role !== 'admin');
@@ -334,7 +399,20 @@ async function refresh(first) {
   const st = await api('state', null, !first);
   S.st = st;
   updateBadges();
+  await Promise.all([syncAvatars(st.avVer), syncFeed(st.feedVer)]).catch(() => {});
   return st;
+}
+async function syncAvatars(v) {
+  if (S.avVer === v) return;
+  if (S.avVer === null) { try { const c = JSON.parse(LS.get('ug_av') || 'null'); if (c && c.ver === v) { S.av = c.avatars; S.avVer = v; return; } } catch (e) {} }
+  const r = await api('avatars', null, true);
+  S.av = r.avatars || {}; S.avVer = v;
+  LS.set('ug_av', JSON.stringify({ ver: v, avatars: S.av }));
+}
+async function syncFeed(v, force) {
+  if (!force && S.feedVer === v && S.feed) return;
+  const r = await api('feed', null, true);
+  S.feed = r.posts || []; S.feedVer = v;
 }
 
 function updateBadges() {
@@ -379,7 +457,7 @@ const memberByKey = k => (S.st.members.find(m => m.key === k) || { name: '?' });
 /* ---------- HOME ---------- */
 function renderHome() {
   const st = S.st, me = st.me, now = Date.now();
-  const active = st.sessions.filter(s => !s.ended && new Date(s.end).getTime() > now);
+  const active = activeKeys();
   const mine = st.sessions.find(s => s.id === st.myActive);
   let myCard;
   if (mine) {
@@ -392,23 +470,38 @@ function renderHome() {
   }
   $('#app').innerHTML = '<div class="wrap">' + demoBar() +
     '<div class="top"><div><h1>' + esc(st.club) + '</h1><div class="sub">' + new Date().toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }) + '</div></div>' +
-    '<div class="av on" onclick="__go(\'me\')" style="cursor:pointer">' + esc(ini(me.name)) + '</div></div>' +
+    '<div onclick="__go(\'me\')" style="cursor:pointer">' + avHtml(me.key, me.name, 'on') + '</div></div>' +
     pushBanner() + memberBanner() + myCard +
     '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + active.length + '</span></h2>' +
-    timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · obnovuje sa automaticky</p></div>';
+    timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · obnovuje sa automaticky</p>' +
+    feedHtml() + '</div>';
   const cib = $('#cib'); if (cib) cib.onclick = openCheckin;
   const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
   const endb = $('#endb'); if (endb) endb.onclick = async () => { busy(endb, true); try { await api('endSession'); await refresh(); S.all = null; toast('Dobrá práca! 💪'); renderHome(); } catch (e) { busy(endb, false); } };
+  bindFeed();
+}
+
+function activeKeys() {
+  const now = Date.now(), k = {};
+  S.st.sessions.forEach(s => { if (!s.ended && new Date(s.end).getTime() > now) k[s.key] = 1; });
+  return Object.keys(k);
 }
 
 function timeline() {
   const now = Date.now();
   const ws = now - 90 * 60000, we = now + 150 * 60000, span = we - ws;
-  const rows = S.st.sessions.map(s => ({ s: s, a: new Date(s.start).getTime(), b: new Date(s.end).getTime() }))
-    .filter(x => x.b > ws && x.a < we)
-    .sort((x, y) => (x.s.ended - y.s.ended) || (x.a - y.a));
+  const groups = {};
+  S.st.sessions.forEach(s => {
+    const x = { s: s, a: new Date(s.start).getTime(), b: new Date(s.end).getTime() };
+    if (!(x.b > ws && x.a < we)) return;
+    (groups[s.key] = groups[s.key] || []).push(x);
+  });
+  const rows = Object.keys(groups).map(k => {
+    const bars = groups[k].sort((x, y) => x.a - y.a);
+    return { key: k, bars: bars, active: bars.some(x => !x.s.ended), first: bars[0].a, mine: bars.some(x => x.s.mine) };
+  }).sort((x, y) => (y.active - x.active) || (x.first - y.first));
   const pct = t => Math.max(0, Math.min(1, (t - ws) / span));
-  const LW = 84;
+  const LW = 96;
   let head = '', grid = '';
   const h0 = new Date(ws); h0.setMinutes(0, 0, 0);
   for (let t = h0.getTime() + 3600000; t < we; t += 3600000) {
@@ -417,15 +510,149 @@ function timeline() {
     grid += '<div class="tl-grid" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + p + ')"></div>';
   }
   if (!rows.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
-  const body = rows.map(x => {
-    const m = memberByKey(x.s.key);
-    const l = pct(x.a), r = pct(x.b), w = Math.max(r - l, 0.015);
-    const lab = (w > 0.3 ? fmtT(x.a) + '–' + fmtT(x.b) : w > 0.16 ? 'do ' + fmtT(x.b) : '');
-    return '<div class="tl-row"><div class="tl-name" title="' + esc(m.name) + '">' + esc(m.name) + '</div><div class="tl-track">' +
-      '<div class="tl-bar' + (x.s.ended ? ' done' : '') + (x.s.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%">' + lab + '</div></div></div>';
+  const body = rows.map(r => {
+    const m = memberByKey(r.key);
+    const bars = r.bars.map(x => {
+      const l = pct(x.a), rr = pct(x.b), w = Math.max(rr - l, 0.015);
+      const lab = (w > 0.3 ? fmtT(x.a) + '–' + fmtT(x.b) : w > 0.16 ? (x.s.ended ? fmtT(x.a) : 'do ' + fmtT(x.b)) : '');
+      return '<div class="tl-bar' + (x.s.ended ? ' done' : '') + (x.s.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%" title="' + fmtT(x.a) + '–' + fmtT(x.b) + '">' + lab + '</div>';
+    }).join('');
+    return '<div class="tl-row"><div class="tl-name" title="' + esc(m.name) + '">' + avHtml(r.key, m.name, 'xs') + '<span>' + esc(m.name) + '</span></div><div class="tl-track">' + bars + '</div></div>';
   }).join('');
   return '<div class="tl" style="--lw:' + LW + 'px;padding-top:26px"><div class="tl-head">' + head + '</div><div class="tl-rows">' + grid + body +
     '<div class="tl-now" data-t="' + fmtT(now) + '" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + pct(now) + ')"></div></div></div>';
+}
+
+/* ---------- FEED ---------- */
+const EMOJIS = '💪🔥🏋️🦍⚡🥇🏆🎉👏🙌👍👎😂😎🤔😅😴🤝❤️✅❌⚠️📣📅🕙🧹🔧🛠️💶🍕🥩🥤🎂🚀⭐👀🙏💯🤙😤🥵🧊'.match(/\p{Extended_Pictographic}(️)?/gu);
+
+function sanitize(html) {
+  const ok = { H3: 1, H4: 1, P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, UL: 1, OL: 1, LI: 1, DIV: 1, SPAN: 1 };
+  const doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  const walk = el => Array.from(el.childNodes).forEach(n => {
+    if (n.nodeType === 3) return;
+    if (n.nodeType !== 1 || !ok[n.tagName]) { if (n.nodeType === 1 && !/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(n.tagName)) { walk(n); n.replaceWith(...n.childNodes); } else n.remove(); return; }
+    Array.from(n.attributes).forEach(a => n.removeAttribute(a.name));
+    walk(n);
+  });
+  const root = doc.body.firstChild; walk(root); return root.innerHTML;
+}
+const fmtDT = iso => { const d = new Date(iso); return d.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', timeZone: TZ }) + ' ' + fmtT(d.getTime()); };
+
+function pollHtml(p) {
+  const pl = p.poll; if (!pl) return '';
+  const voted = pl.mine !== null;
+  return '<div class="poll"><div class="poll-q">📊 ' + esc(pl.q) + '</div>' + pl.options.map((o, i) => {
+    const c = pl.counts[i] || 0, pc = pl.total ? Math.round(c / pl.total * 100) : 0;
+    return '<button class="popt' + (pl.mine === i ? ' mine' : '') + '" data-vote="' + p.id + '" data-opt="' + i + '">' +
+      (voted ? '<div class="fill" style="width:' + pc + '%"></div>' : '') +
+      '<span>' + (pl.mine === i ? '✓ ' : '') + esc(o) + (voted ? '<b class="pct">' + pc + ' % · ' + c + '</b>' : '') + '</span>' +
+      (pl.voters && pl.voters[i] && pl.voters[i].length ? '<span class="who">' + esc(pl.voters[i].join(', ')) + '</span>' : '') + '</button>';
+  }).join('') + '<div class="row between"><span class="sub small">' + pl.total + ' ' + (pl.total === 1 ? 'hlas' : pl.total > 1 && pl.total < 5 ? 'hlasy' : 'hlasov') + (voted ? '' : ' · hlasuj ťuknutím') + '</span>' +
+    (voted ? '<button class="more" style="padding:0" data-unvote="' + p.id + '">Zrušiť hlas</button>' : '') + '</div></div>';
+}
+
+function feedHtml() {
+  const isA = S.st.me.role === 'admin';
+  const head = '<h2 style="justify-content:space-between"><span>📰 Feed</span>' + (isA ? '<button class="btn sm acc" id="newpost" style="text-transform:none;letter-spacing:0">+ Nová správa</button>' : '') + '</h2>';
+  if (!S.feed) return head + spinBlock();
+  if (!S.feed.length) return head + '<div class="card center sub">Zatiaľ žiadne správy.</div>';
+  return head + S.feed.map(p => '<div class="post" data-post="' + p.id + '"><div class="post-head">' + avHtml(p.authorKey, p.author, 'sm') +
+    '<div class="grow"><div style="font-weight:700">' + esc(p.author) + '</div><div class="sub small">' + fmtDT(p.createdAt) + (p.editedAt ? ' · upravené' : '') + '</div></div>' +
+    (isA ? '<button class="btn sm ghost" data-pmenu="' + p.id + '">⋯</button>' : '') + '</div>' +
+    (p.html ? '<div class="post-body' + (S.open[p.id] ? '' : ' clamp') + '">' + sanitize(p.html) + '</div><button class="more hide" data-more="' + p.id + '">' + (S.open[p.id] ? 'Čítaj menej ▲' : 'Čítaj viac ▼') + '</button>' : '') +
+    pollHtml(p) + '</div>').join('');
+}
+
+function bindFeed() {
+  const np = $('#newpost'); if (np) np.onclick = () => openEditor(null);
+  document.querySelectorAll('.post').forEach(el => {
+    const body = el.querySelector('.post-body'), mb = el.querySelector('[data-more]');
+    if (!body || !mb) return;
+    const id = el.dataset.post;
+    if (S.open[id]) { mb.classList.remove('hide'); body.classList.remove('clamp'); if (body.scrollHeight <= 1.45 * 15 * 7 + 4) mb.classList.add('hide'); }
+    else if (body.scrollHeight > body.clientHeight + 4) mb.classList.remove('hide');
+    else body.classList.remove('clamp');
+    mb.onclick = () => {
+      S.open[id] = !S.open[id];
+      body.classList.toggle('clamp', !S.open[id]);
+      mb.textContent = S.open[id] ? 'Čítaj menej ▲' : 'Čítaj viac ▼';
+      if (!S.open[id]) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+  });
+  document.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => doVote(b.dataset.vote, +b.dataset.opt, b));
+  document.querySelectorAll('[data-unvote]').forEach(b => b.onclick = () => doVote(b.dataset.unvote, null, b));
+  document.querySelectorAll('[data-pmenu]').forEach(b => b.onclick = () => {
+    const p = S.feed.find(x => x.id === b.dataset.pmenu); if (!p) return;
+    const sh = sheet('<h3>Správa</h3><button class="btn block" id="pe" style="margin-bottom:8px">✏️ Upraviť</button><button class="btn red block" id="pd" style="margin-bottom:8px">🗑️ Zmazať</button><button class="btn ghost block" onclick="__close()">Zrušiť</button>');
+    sh.querySelector('#pe').onclick = () => openEditor(p);
+    sh.querySelector('#pd').onclick = async () => {
+      if (!await ask('Zmazať túto správu?', 'Zmazať', true)) return;
+      await api('deletePost', { id: p.id }); await refresh(); await syncFeed(S.st.feedVer, true); toast('Zmazané'); renderHome();
+    };
+  });
+}
+
+async function doVote(postId, opt, btn) {
+  const p = S.feed.find(x => x.id === postId);
+  if (p && p.poll && opt !== null && p.poll.mine === opt) return;
+  if (btn) btn.style.opacity = .6;
+  try { await api('vote', { postId: postId, option: opt }); await refresh(); if (S.tab === 'home' && !$('#ov')) renderHome(); }
+  catch (e) { if (btn) btn.style.opacity = 1; }
+}
+
+function openEditor(post) {
+  let poll = null;
+  if (post && post.rawPoll) { try { poll = JSON.parse(post.rawPoll); } catch (e) {} }
+  const sh = sheet('<h3 style="font-size:20px">' + (post ? 'Upraviť správu' : 'Nová správa') + '</h3>' +
+    '<div class="ed-tools"><button data-c="h3" title="Nadpis">H</button><button data-c="p" title="Text">T</button><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button>' +
+    '<button data-c="ul" title="Zoznam">• ≡</button><button data-c="emoji" title="Emoji">😀</button><button data-c="poll" title="Anketa">📊 Anketa</button></div>' +
+    '<div class="emojis hide" id="emo">' + EMOJIS.map(e => '<button type="button" data-e="' + e + '">' + e + '</button>').join('') + '</div>' +
+    '<div class="ed" id="ed" contenteditable="true" data-ph="Napíš správu… (H = nadpis, T = bežný text)">' + (post ? sanitize(post.html) : '') + '</div>' +
+    '<div id="pollbox" class="poll hide"><div class="row between"><b>📊 Anketa</b><button class="more" style="padding:0" id="pollx">Odstrániť</button></div>' +
+    '<label>Otázka</label><input id="pq" placeholder="napr. Prídeš v sobotu na sanitačný deň?"><label>Možnosti</label><div id="popts"></div>' +
+    '<button class="btn sm ghost" id="padd" style="margin-top:6px">+ možnosť</button>' + (post && poll ? '<p class="sub small">Ak zmeníš otázku alebo možnosti, doterajšie hlasy sa vymažú.</p>' : '') + '</div>' +
+    '<button class="btn acc block" style="margin-top:14px" id="psend">' + (post ? 'Uložiť' : 'Zverejniť a poslať notifikáciu') + '</button>');
+  const ed = sh.querySelector('#ed'); let range = null;
+  const save = () => { const s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) range = s.getRangeAt(0).cloneRange(); };
+  ['keyup', 'mouseup', 'input', 'blur'].forEach(ev => ed.addEventListener(ev, save));
+  const restore = () => { ed.focus(); if (range) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(range); } };
+  const addOpt = v => { const d = document.createElement('div'); d.className = 'row'; d.style.marginBottom = '6px'; d.innerHTML = '<input class="po" placeholder="Možnosť" value="' + esc(v || '') + '"><button class="btn sm ghost" type="button">✕</button>'; d.querySelector('button').onclick = () => d.remove(); sh.querySelector('#popts').appendChild(d); };
+  const showPoll = (q, opts) => { sh.querySelector('#pollbox').classList.remove('hide'); sh.querySelector('#pq').value = q || ''; sh.querySelector('#popts').innerHTML = ''; (opts && opts.length ? opts : ['', '']).forEach(addOpt); };
+  if (poll) showPoll(poll.q, poll.options);
+  sh.querySelector('#padd').onclick = () => addOpt('');
+  sh.querySelector('#pollx').onclick = () => sh.querySelector('#pollbox').classList.add('hide');
+  sh.querySelectorAll('.ed-tools button').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.onclick = () => {
+      const c = b.dataset.c;
+      if (c === 'emoji') { sh.querySelector('#emo').classList.toggle('hide'); b.classList.toggle('on'); return; }
+      if (c === 'poll') { if (sh.querySelector('#pollbox').classList.contains('hide')) showPoll(); sh.querySelector('#pq').focus(); return; }
+      restore();
+      if (c === 'h3' || c === 'p') document.execCommand('formatBlock', false, c === 'h3' ? 'H3' : 'P');
+      else if (c === 'ul') document.execCommand('insertUnorderedList');
+      else document.execCommand(c);
+      save();
+    };
+  });
+  sh.querySelectorAll('[data-e]').forEach(b => { b.addEventListener('mousedown', e => e.preventDefault()); b.onclick = () => { restore(); document.execCommand('insertText', false, b.dataset.e); save(); }; });
+  sh.querySelector('#psend').onclick = async e => {
+    const btn = e.currentTarget;
+    let pl = null;
+    if (!sh.querySelector('#pollbox').classList.contains('hide')) {
+      const q = sh.querySelector('#pq').value.trim(), opts = Array.from(sh.querySelectorAll('.po')).map(i => i.value.trim()).filter(Boolean);
+      if (!q) return toast('Napíš otázku ankety'); if (opts.length < 2) return toast('Anketa potrebuje aspoň 2 možnosti');
+      pl = { q: q, options: opts };
+    }
+    const html = sanitize(ed.innerHTML);
+    if (!ed.textContent.trim() && !pl) return toast('Napíš správu');
+    busy(btn, true);
+    try {
+      await api('savePost', { id: post ? post.id : undefined, html: ed.textContent.trim() ? html : '', poll: pl });
+      closeSheet(); await refresh(); await syncFeed(S.st.feedVer, true); toast(post ? 'Uložené' : 'Zverejnené 📣'); go('home');
+    } catch (err) { busy(btn, false); }
+  };
+  if (!post) setTimeout(() => ed.focus(), 50);
 }
 
 function openCheckin() {
@@ -453,19 +680,21 @@ function renderMembers() {
   const order = { expired: 0, due: 1, none: 2, entries: 3, active: 4 };
   const q = S.memQ.toLowerCase();
   let list = ms.filter(m => !q || (m.name + ' ' + m.firstName + ' ' + m.lastName).toLowerCase().indexOf(q) >= 0);
-  if (S.memSort === 'status') list.sort((a, b) => (order[a.status] - order[b.status]) || ((a.validUntil || '') < (b.validUntil || '') ? -1 : 1));
-  else if (S.memSort === 'help') list.sort((a, b) => b.help - a.help || a.name.localeCompare(b.name, 'sk'));
-  else list.sort((a, b) => a.name.localeCompare(b.name, 'sk'));
+  const d = S.memDir;
+  if (S.memSort === 'status') list.sort((a, b) => d * ((order[a.status] - order[b.status]) || ((a.validUntil || '') < (b.validUntil || '') ? -1 : (a.validUntil || '') > (b.validUntil || '') ? 1 : 0)));
+  else if (S.memSort === 'help') list.sort((a, b) => d * (b.help - a.help) || a.name.localeCompare(b.name, 'sk'));
+  else list.sort((a, b) => d * a.name.localeCompare(b.name, 'sk'));
   $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>Členstvá</h1><span class="sub">' + ms.length + ' členov</span></div>' +
     '<div class="grid3"><div class="stat"><b style="color:var(--grn)">' + (cnt('active') + cnt('entries')) + '</b><span>aktívne</span></div><div class="stat"><b style="color:var(--amb)">' + cnt('due') + '</b><span>končí čoskoro</span></div><div class="stat"><b style="color:var(--red)">' + (cnt('expired') + cnt('none')) + '</b><span>neplatné</span></div></div>' +
     '<div style="margin:14px 0 8px"><input id="mq" placeholder="🔍 Hľadať člena" value="' + esc(S.memQ) + '"></div>' +
-    '<div class="seg" id="msort"><button data-s="status">Podľa stavu</button><button data-s="help">Body za pomoc</button><button data-s="name">A–Z</button></div>' +
+    '<div class="seg" id="msort">' + [['status', 'Podľa stavu', 'neplatné ↑', 'aktívne ↑'], ['help', 'Body', '↓', '↑'], ['name', 'Meno', 'A–Z', 'Z–A']].map(x =>
+      '<button data-s="' + x[0] + '">' + x[1] + (S.memSort === x[0] ? '<span class="dir">' + (S.memDir === 1 ? x[2] : x[3]) + '</span>' : '') + '</button>').join('') + '</div>' +
     '<div class="card list" style="margin-top:10px;padding-top:4px;padding-bottom:4px">' + (list.map(m =>
-      '<div class="it' + (isA ? ' tap' : '') + '" data-k="' + m.key + '"><div class="av sm">' + esc(ini(m.name)) + '</div><div class="grow"><div style="font-weight:650">' + esc(m.name) +
+      '<div class="it' + (isA ? ' tap' : '') + '" data-k="' + m.key + '">' + avHtml(m.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) +
       (m.firstName || m.lastName ? ' <span class="mut small">' + esc((m.firstName + ' ' + m.lastName).trim()) + '</span>' : '') + '</div>' +
       '<div class="sub small">' + esc(m.plan || '—') + (m.validUntil ? ' · do ' + fmtD(m.validUntil) : '') + (m.help ? ' · ⭐ ' + m.help : '') + '</div></div>' + chip(m) + '</div>').join('') || '<p class="sub center">Nikto nenájdený</p>') + '</div>' +
     (isA ? '<p class="sub small center">Ťukni na člena pre úpravu</p>' : '') + '</div>';
-  document.querySelectorAll('#msort button').forEach(b => { b.classList.toggle('on', b.dataset.s === S.memSort); b.onclick = () => { S.memSort = b.dataset.s; renderMembers(); }; });
+  document.querySelectorAll('#msort button').forEach(b => { b.classList.toggle('on', b.dataset.s === S.memSort); b.onclick = () => { if (S.memSort === b.dataset.s) S.memDir = -S.memDir; else { S.memSort = b.dataset.s; S.memDir = 1; } renderMembers(); }; });
   const mq = $('#mq'); mq.oninput = () => { S.memQ = mq.value; const pos = mq.selectionStart; renderMembers(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); };
   if (isA) document.querySelectorAll('.it.tap').forEach(el => el.onclick = async () => {
     if (!S.ad) await loadAdmin();
@@ -509,13 +738,13 @@ function renderMe() {
   const st = S.st, me = st.me;
   const memTxt = me.status === 'entries' ? me.entries + ' vstupov' : me.validUntil ? (me.status === 'expired' ? 'vypršalo ' : 'platné do ') + fmtD(me.validUntil) : 'žiadne členstvo';
   $('#app').innerHTML = '<div class="wrap">' + demoBar() +
-    '<div class="card"><div class="row"><div class="av on" style="width:54px;height:54px;font-size:22px">' + esc(ini(me.name)) + '</div><div class="grow"><div style="font-size:19px;font-weight:800">' + esc(me.name) + '</div>' +
+    '<div class="card"><div class="row"><div class="av-edit" id="avbtn">' + avHtml(me.key, me.name, 'on xl') + '<span class="cam">📷</span></div><input type="file" id="avfile" accept="image/*" class="hide"><div class="grow"><div style="font-size:19px;font-weight:800">' + esc(me.name) + '</div>' +
     '<div class="sub">' + esc((me.firstName + ' ' + me.lastName).trim() || 'doplň si meno nižšie') + '</div><div class="sub small">č. <b class="num">' + me.id + '</b>' + (me.role === 'admin' ? ' · <span style="color:var(--acc)">admin</span>' : '') + '</div></div></div></div>' +
     memberBanner() +
     '<div class="card"><div class="row between"><div><div class="sub">Členstvo</div><div style="font-size:18px;font-weight:750">' + esc(me.plan || '—') + '</div><div class="sub">' + memTxt + '</div></div>' + chip(me) + '</div>' +
     (st.pending ? '<div class="row" style="margin-top:12px"><span class="sub grow">Čaká na potvrdenie: ' + money(st.pending.amount) + '</span><button class="btn sm ghost" id="cpend">Zrušiť platbu</button></div>'
       : '<button class="btn acc block" style="margin-top:12px" onclick="__renew()">Predĺžiť členstvo</button>') + '</div>' +
-    '<h2>Moje štatistiky</h2><div id="stats"><p class="sub center">Načítavam…</p></div>' +
+    '<h2>Moje štatistiky</h2><div id="stats">' + spinBlock() + '</div>' +
     '<h2>Nastavenia</h2>' +
     '<details class="sec"><summary>👤 Meno a prezývka</summary><div class="body"><div class="grid2"><div><label>Meno</label><input id="pf" value="' + esc(me.firstName) + '"></div><div><label>Priezvisko</label><input id="pl" value="' + esc(me.lastName) + '"></div></div>' +
     '<label>Prezývka (nepovinné – zobrazuje sa ostatným)</label><input id="pn" value="' + esc(me.nickname) + '"><button class="btn acc block" style="margin-top:12px" id="psave">Uložiť</button></div></details>' +
@@ -534,6 +763,8 @@ function renderMe() {
     try { await api('changePin', { oldPin: o, newPin: n }); toast('PIN zmenený ✓'); $('#op').value = $('#np').value = $('#np2').value = ''; } catch (err) {} busy(b, false);
   };
   bindPushBox();
+  $('#avbtn').onclick = () => S.av[me.key] ? avMenu() : $('#avfile').click();
+  $('#avfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) uploadAvatar(f); };
   loadAll().then(all => { if (S.tab === 'me') $('#stats').innerHTML = statsHtml(computeStats(all, all.me)); }).catch(() => { const s = $('#stats'); if (s) s.innerHTML = '<p class="sub center">Štatistiky sa nepodarilo načítať.</p>'; });
 }
 
@@ -553,7 +784,7 @@ function statsHtml(x) {
     (x.total ? '<p class="sub small" style="margin:8px 2px 0">Priemerný tréning: ' + dur(x.avg) + (x.trainedToday ? ' · dnes už odcvičené ✓' : '') + '</p>' : '') +
     '<h2>Najvernejší gym bros</h2><div class="card">' + (x.top.length ? x.top.map((b, i) => {
       const m = memberByKey(b.key);
-      return '<div class="bro"><div style="width:22px;font-size:18px">' + ['🥇', '🥈', '🥉'][i] + '</div><div class="av sm">' + esc(ini(m.name)) + '</div><div class="grow"><div style="font-weight:650">' + esc(m.name) + '</div><div class="bar" style="width:' + Math.max(8, b.min / maxB * 100) + '%"></div></div><div class="sub small num" style="text-align:right">' + hours(b.min) + '<br>' + b.n + '× spolu</div></div>';
+      return '<div class="bro"><div style="width:22px;font-size:18px">' + ['🥇', '🥈', '🥉'][i] + '</div>' + avHtml(b.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) + '</div><div class="bar" style="width:' + Math.max(8, b.min / maxB * 100) + '%"></div></div><div class="sub small num" style="text-align:right">' + hours(b.min) + '<br>' + b.n + '× spolu</div></div>';
     }).join('') : '<p class="sub" style="margin:0">Zatiaľ si necvičil s nikým. Spoločný čas v gyme sa začne počítať od prvého check-inu.</p>') + '</div>' +
     '<h2>Najaktívnejší za 30 dní</h2><div class="card list" style="padding-top:2px;padding-bottom:2px">' + (x.leaders.length ? x.leaders.map((l, i) => {
       const m = memberByKey(l.key);
@@ -644,17 +875,45 @@ function initPush() {
   });
 }
 function refreshPushUI() { const pb = $('#pushbox'); if (pb) { pb.innerHTML = pushBox(); bindPushBox(); } if (S.tab === 'home' && !$('#ov')) renderHome(); }
-function pushBox() {
-  if (DEMO) return '<p class="sub" style="margin:0">V DEMO režime sa notifikácie zobrazujú len ako bublina hore na obrazovke.</p>';
+function pushStatus() {
+  if (DEMO) return '<p class="sub" style="margin:0 0 6px">V DEMO režime sa notifikácie zobrazujú len ako bublina hore na obrazovke.</p>';
   if (!CFG.ONESIGNAL_APP_ID) return '<p class="sub" style="margin:0">Notifikácie ešte nie sú nastavené (chýba OneSignal App ID).</p>';
   if (isIOS && !standalone) return '<p style="margin:0 0 8px"><b>Na iPhone najprv pridaj appku na plochu:</b></p><ol class="sub" style="margin:0;padding-left:18px"><li>V Safari ťukni na <b>Zdieľať</b> (štvorček so šípkou)</li><li>Vyber <b>Pridať na plochu</b></li><li>Otvor appku z plochy a prihlás sa</li><li>Tu ťukni na <b>Zapnúť notifikácie</b></li></ol>';
   if (S.push.err) return '<p class="sub" style="margin:0">Notifikácie sa nepodarilo spustiť: ' + esc(S.push.err) + '</p>';
-  if (!S.push.ready) return '<p class="sub" style="margin:0">Načítavam…</p>';
-  if (S.push.on) return '<div class="row"><span style="font-size:22px">✅</span><div class="grow">Notifikácie sú zapnuté.</div><button class="btn sm ghost" id="poff">Vypnúť</button></div>';
-  return '<p class="sub" style="margin:0 0 10px">Dostaneš správu, keď niekto príde cvičiť, keď ti končí členstvo a keď ti potvrdia platbu.</p><button class="btn acc block" id="pon">Zapnúť notifikácie</button>' +
+  if (!S.push.ready) return spinBlock();
+  if (S.push.on) return '<div class="row" style="margin-bottom:4px"><span style="font-size:22px">✅</span><div class="grow">Notifikácie sú zapnuté na tomto zariadení.</div><button class="btn sm ghost" id="poff">Vypnúť</button></div>';
+  return '<p class="sub" style="margin:0 0 10px">Dostaneš správu, keď niekto príde cvičiť, keď ti končí členstvo, keď ti potvrdia platbu a keď pribudne správa vo feede.</p><button class="btn acc block" id="pon">Zapnúť notifikácie</button>' +
     (S.push.os && S.push.os.Notifications.permissionNative === 'denied' ? '<p class="sub small">Notifikácie sú zablokované v nastaveniach prehliadača/telefónu – povoľ ich tam.</p>' : '');
 }
-function bindPushBox() { const a = $('#pon'); if (a) a.onclick = pushOn; const b = $('#poff'); if (b) b.onclick = async () => { await S.push.os.User.PushSubscription.optOut(); }; }
+const NOTIF_LABELS = [
+  ['checkin', '💪 Niekto začal cvičiť', 'keď sa niekto prihlási na tréning'],
+  ['expiring', '⏳ Členstvo čoskoro vyprší', 'pár dní pred koncom'],
+  ['expired', '❗ Členstvo vypršalo', 'v deň konca a deň po ňom'],
+  ['payment', '✅ Platba schválená', 'keď admin potvrdí platbu a predĺži členstvo'],
+  ['feed', '📰 Nová správa vo feede', 'keď admin pridá novú správu alebo anketu'],
+];
+function pushBox() {
+  const on = DEMO || S.push.on;
+  const n = S.st.notif || {};
+  return pushStatus() + (on ? '<div style="margin-top:6px">' + NOTIF_LABELS.map(x =>
+    '<label class="tg" style="margin:0;font-size:14px;color:var(--tx)"><div class="grow"><div style="font-weight:650">' + x[1] + '</div><div class="sub small">' + (x[0] === 'expiring' ? S.st.remindDays + ' dní pred koncom' : x[2]) + '</div></div>' +
+    '<span class="sw"><input type="checkbox" data-np="' + x[0] + '"' + (n[x[0]] !== false ? ' checked' : '') + '><i></i></span></label>').join('') + '</div>' +
+    '<button class="btn ghost block" style="margin-top:10px" id="ptest">Poslať mi testovaciu notifikáciu</button>' +
+    '<details style="margin-top:10px"><summary class="sub small" style="cursor:pointer">Notifikácie neprichádzajú, keď je appka zavretá?</summary><ul class="sub small" style="padding-left:18px;margin:8px 0 0">' +
+    '<li><b>iPhone:</b> appku otváraj z ikony na ploche (nie zo Safari) a v Nastavenia → Notifikácie → UG Gym povoľ upozornenia. Režim Sústredenia ich môže stíšiť.</li>' +
+    '<li><b>Android:</b> Nastavenia → Aplikácie → Chrome → Batéria → <b>Bez obmedzení</b>; a v Chrome → Nastavenia → Notifikácie povoľ uggym.github.io.</li>' +
+    '<li><b>Počítač:</b> notifikácie chodia len keď je prehliadač spustený (stačí na pozadí).</li>' +
+    '<li>Po zmene telefónu alebo vymazaní dát prehliadača ich treba zapnúť znova.</li></ul></details>' : '');
+}
+function bindPushBox() {
+  const a = $('#pon'); if (a) a.onclick = pushOn;
+  const b = $('#poff'); if (b) b.onclick = async () => { await S.push.os.User.PushSubscription.optOut(); };
+  document.querySelectorAll('[data-np]').forEach(cb => cb.onchange = async () => {
+    const prefs = {}; document.querySelectorAll('[data-np]').forEach(x => { prefs[x.dataset.np] = x.checked; });
+    try { const r = await api('setNotif', { prefs: prefs }); S.st.notif = r.notif; toast('Uložené'); } catch (e) { cb.checked = !cb.checked; }
+  });
+  const t = $('#ptest'); if (t) t.onclick = async () => { busy(t, true); try { const r = await api('testPushMe'); toast(r.sent === 'skipped' ? 'OneSignal nie je nastavený v tabuľke' : 'Odoslané – notifikácia by mala prísť do pár sekúnd', 3500); } catch (e) {} busy(t, false); };
+}
 async function pushOn() {
   if (!S.push.os) return toast('Notifikácie sa ešte načítavajú…');
   try { await S.push.os.User.PushSubscription.optIn(); if (S.st) await S.push.os.login(S.st.me.id); }
@@ -662,11 +921,34 @@ async function pushOn() {
   LS.set('ug_push_dismiss', '1');
 }
 
+/* ---------- PROFILOVKA ---------- */
+function avMenu() {
+  const sh = sheet('<h3>Profilová fotka</h3><button class="btn acc block" id="avc" style="margin-bottom:8px">📷 Zmeniť fotku</button><button class="btn red block" id="avr" style="margin-bottom:8px">Odstrániť fotku</button><button class="btn ghost block" onclick="__close()">Zrušiť</button>');
+  sh.querySelector('#avc').onclick = () => { closeSheet(); $('#avfile').click(); };
+  sh.querySelector('#avr').onclick = async e => { busy(e.currentTarget, true); try { await api('removeAvatar'); closeSheet(); await refresh(); toast('Fotka odstránená'); renderMe(); } catch (err) { busy(e.currentTarget, false); } };
+}
+function uploadAvatar(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  sheet('<h3>Nahrávam fotku…</h3>' + spinBlock());
+  img.onload = async () => {
+    const N = 160, c = document.createElement('canvas'); c.width = c.height = N;
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, N, N);
+    URL.revokeObjectURL(url);
+    let q = 0.85, data = c.toDataURL('image/jpeg', q);
+    while (data.length > 40000 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+    try { await api('setAvatar', { data: data }); await refresh(); closeSheet(); toast('Fotka uložená 📷'); renderMe(); } catch (e) { closeSheet(); }
+  };
+  img.onerror = () => { closeSheet(); toast('Tento obrázok sa nedá načítať'); };
+  img.src = url;
+}
+
 /* ---------- ADMIN ---------- */
 async function loadAdmin() { S.ad = await api('adminData'); return S.ad; }
 
 async function renderAdmin() {
-  $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>Admin</h1></div><p class="sub center">Načítavam…</p></div>';
+  $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>Admin</h1></div>' + spinBlock() + '</div>';
   try { await loadAdmin(); } catch (e) { return; }
   if (S.tab !== 'admin') return;
   drawAdmin();
@@ -694,7 +976,7 @@ function drawAdmin(openId) {
 
     sec('mem', '👥 Členovia a prístupy', '<button class="btn acc block" id="newm">+ Nový člen</button><p class="sub small">Vygeneruje sa osobné číslo a PIN, ktoré pošleš členovi.</p>' +
       '<div class="list">' + ad.members.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name, 'sk')).map(m =>
-        '<div class="it tap" data-mid="' + m.id + '" style="' + (m.active ? '' : 'opacity:.5') + '"><div class="av sm">' + esc(ini(m.name)) + '</div><div class="grow"><div style="font-weight:650">' + esc(m.name) + (m.role === 'admin' ? ' <span class="chip st-entries">admin</span>' : '') + (m.active ? '' : ' <span class="chip st-none">neaktívny</span>') + '</div><div class="sub small num">č. ' + m.id + '</div></div>' + chip(m) + '</div>').join('') + '</div>') +
+        '<div class="it tap" data-mid="' + m.id + '" style="' + (m.active ? '' : 'opacity:.5') + '">' + avHtml(m.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) + (m.role === 'admin' ? ' <span class="chip st-entries">admin</span>' : '') + (m.active ? '' : ' <span class="chip st-none">neaktívny</span>') + '</div><div class="sub small num">č. ' + m.id + '</div></div>' + chip(m) + '</div>').join('') + '</div>') +
 
     sec('help', '⭐ Body za pomoc (sanitačný deň)', '<label>Kto pomáhal</label><div class="pick" id="hpick">' + activeMembers.slice().sort((a, b) => a.name.localeCompare(b.name, 'sk')).map(m => '<button data-h="' + m.id + '">' + esc(m.name) + '</button>').join('') + '</div>' +
       '<label>Čo sa robilo</label><input id="hw" placeholder="napr. vysávanie, montáž hrazdy" list="hwl"><datalist id="hwl">' + Array.from(new Set(ad.help.map(h => h.work))).slice(0, 30).map(w => '<option value="' + esc(w) + '">').join('') + '</datalist>' +
