@@ -473,7 +473,7 @@ function renderHome() {
     '<div onclick="__go(\'me\')" style="cursor:pointer">' + avHtml(me.key, me.name, 'on') + '</div></div>' +
     pushBanner() + memberBanner() + myCard +
     '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + active.length + '</span></h2>' +
-    timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · obnovuje sa automaticky</p>' +
+    timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · kto skončil pred viac ako hodinou, zmizne</p>' +
     feedHtml() + '</div>';
   const cib = $('#cib'); if (cib) cib.onclick = openCheckin;
   const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
@@ -489,11 +489,12 @@ function activeKeys() {
 
 function timeline() {
   const now = Date.now();
-  const ws = now - 90 * 60000, we = now + 150 * 60000, span = we - ws;
+  const ws = now - 75 * 60000, we = now + 165 * 60000, span = we - ws;
+  const HIDE_AFTER = 60 * 60000;   // kto skončil pred viac ako hodinou, zmizne
   const groups = {};
   S.st.sessions.forEach(s => {
     const x = { s: s, a: new Date(s.start).getTime(), b: new Date(s.end).getTime() };
-    if (!(x.b > ws && x.a < we)) return;
+    if (!(x.b > now - HIDE_AFTER && x.a < we)) return;
     (groups[s.key] = groups[s.key] || []).push(x);
   });
   const rows = Object.keys(groups).map(k => {
@@ -901,7 +902,8 @@ function pushBox() {
     '<button class="btn ghost block" style="margin-top:10px" id="ptest">Poslať mi testovaciu notifikáciu</button>' +
     '<details style="margin-top:10px"><summary class="sub small" style="cursor:pointer">Notifikácie neprichádzajú, keď je appka zavretá?</summary><ul class="sub small" style="padding-left:18px;margin:8px 0 0">' +
     '<li><b>iPhone:</b> appku otváraj z ikony na ploche (nie zo Safari) a v Nastavenia → Notifikácie → UG Gym povoľ upozornenia. Režim Sústredenia ich môže stíšiť.</li>' +
-    '<li><b>Android:</b> Nastavenia → Aplikácie → Chrome → Batéria → <b>Bez obmedzení</b>; a v Chrome → Nastavenia → Notifikácie povoľ uggym.github.io.</li>' +
+    '<li><b>Android:</b> Nastavenia telefónu → Aplikácie → <b>Chrome</b> (aj <b>UG Gym</b>, ak ju máš na ploche) → Notifikácie → <b>povoliť</b>; Batéria → <b>Bez obmedzení</b>. V Chrome → Nastavenia → Nastavenia webu → Upozornenia → uggym.github.io → Povoliť.</li>' +
+    '<li><b>Samsung:</b> odporúčame používať <b>Chrome</b> namiesto Samsung Internet. Ak používaš Samsung Internet: Nastavenia → Aplikácie → Samsung Internet → Notifikácie zapnúť, Batéria → Neobmedzené a vyradiť ho z „Uspaté aplikácie“.</li>' +
     '<li><b>Počítač:</b> notifikácie chodia len keď je prehliadač spustený (stačí na pozadí).</li>' +
     '<li>Po zmene telefónu alebo vymazaní dát prehliadača ich treba zapnúť znova.</li></ul></details>' : '');
 }
