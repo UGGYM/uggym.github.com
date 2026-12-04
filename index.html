@@ -808,7 +808,8 @@ function renew() {
 function payQR(plan) {
   const st = S.st, me = st.me;
   const iban = (st.pay.iban || '').replace(/\s+/g, '').toUpperCase();
-  const note = (st.pay.club + ' ' + me.name + ' ' + plan.label).slice(0, 140);
+  const fullName = ((me.firstName || '') + ' ' + (me.lastName || '')).trim() || me.name;
+  const note = (st.pay.club + ' ' + fullName + ' ' + plan.label).slice(0, 140);
   const str = window.PayBySquare.encode({ payments: [{ type: window.PayBySquare.PaymentOptions.PaymentOrder, amount: plan.price, currencyCode: 'EUR',
     variableSymbol: me.id, paymentNote: note, beneficiary: { name: st.pay.beneficiary || st.pay.club }, bankAccounts: [{ iban: iban }] }] });
   const q = window.qrcodegen(0, 'M'); q.addData(str); q.make();
