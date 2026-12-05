@@ -146,6 +146,75 @@ details.sec>.body{padding:0 14px 14px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .poster{display:none}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--tx);cursor:pointer}
+.quick button svg{width:24px;height:24px}
+.quick .q-warn{color:var(--amb)}.quick .q-help{color:var(--blu)}.quick .q-wa{color:#25d366}
+.quick button span{color:var(--tx)}
+.newb{background:var(--red);color:#fff;font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 6px;border-radius:6px;animation:pl 1.6s infinite}
+.pinb{font-size:11px;font-weight:700;color:var(--acc);background:rgba(198,244,50,.12);padding:2px 7px;border-radius:6px}
+.post.pinned{border-color:rgba(198,244,50,.35)}
+.feedmore{width:100%;background:none;border:1px dashed var(--line);border-radius:12px;padding:11px;color:var(--acc);font-weight:700;cursor:pointer}
+.sheet-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:18px;cursor:pointer;line-height:1}
+.sheet{position:relative}
+.memmodal{text-align:center;padding:10px 4px 0}
+.memmodal .ic{font-size:46px}
+/* pravidlá */
+.rules{line-height:1.5;font-size:15px}
+.rules h3{font-size:17px;margin:18px 0 8px;padding:8px 12px;background:var(--card2);border-left:4px solid var(--acc);border-radius:8px}
+.rules h3:first-child{margin-top:0}
+.rules h4{font-size:15px;margin:12px 0 6px;color:var(--acc)}
+.rules ol{counter-reset:r;list-style:none;padding:0;margin:6px 0 10px}
+.rules ol>li{counter-increment:r;position:relative;padding:8px 8px 8px 42px;margin-bottom:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.rules ol>li::before{content:counter(r);position:absolute;left:9px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-tx);font-weight:800;font-size:13px;display:grid;place-items:center}
+.rules ul{padding-left:20px;margin:6px 0 10px}
+.rules ul>li{margin-bottom:4px}
+.rules b,.rules strong{color:var(--acc)}
+.rules p{margin:0 0 8px}
+/* traffic stats */
+.tbars{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--line)}
+.tb{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+.tb i{display:block;width:100%;background:rgba(198,244,50,.45);border-radius:4px 4px 0 0}
+.tb.cur i{background:var(--acc)}
+.tb em{position:absolute;left:-2px;right:-2px;height:3px;background:var(--red);border-radius:2px}
+.tlab{display:flex;gap:3px;font-size:10.5px;color:var(--mut);margin-top:4px}
+.tlab span{flex:1;text-align:center;overflow:visible;white-space:nowrap}
+.dbars{display:flex;align-items:flex-end;gap:8px;height:170px}
+.db{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.db i{display:block;width:100%;background:rgba(198,244,50,.45);border-radius:6px 6px 0 0}
+.db.cur i{background:var(--acc)}
+.db b{font-size:12px;font-variant-numeric:tabular-nums}
+.db span{font-size:12px;color:var(--mut);font-weight:650}
+.statbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:650;font-size:13.5px;cursor:pointer;color:var(--tx)}
+
+/* header actions */
+.hdr{display:flex;align-items:center;gap:8px}
+.ibtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--tx)}
+.ibtn svg{width:20px;height:20px}
+.ibtn.warn{color:var(--amb)}
+.ibtn.wa{color:#25d366}
+.wa-big{width:72px;height:72px;border-radius:50%;background:#25d366;display:grid;place-items:center;margin:10px auto;color:#fff;box-shadow:0 8px 24px rgba(37,211,102,.3)}
+.wa-big svg{width:40px;height:40px}
+/* PRs */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:8px 0 4px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;width:31%}
+.pod .av{border-width:3px}
+.pod.g .av{width:92px;height:92px;font-size:32px;border-color:#f5c518}
+.pod.s .av{width:70px;height:70px;font-size:24px;border-color:#c0c7d1}
+.pod.b .av{width:62px;height:62px;font-size:21px;border-color:#cd7f32}
+.pod .nm{font-weight:750;margin-top:6px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pod .pt{font-size:11.5px;color:var(--mut)}
+.pod .cr{margin-bottom:-6px;position:relative;z-index:1}
+.prc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.prc-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.prc-h b{font-size:16px}
+.prr{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)}
+.prr:last-child{border-bottom:0}
+.prr .rk{width:22px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.prr .cw{width:22px;display:grid;place-items:center}
+.prr .vl{font-weight:800;font-variant-numeric:tabular-nums}
+.prr.me .nm{color:var(--acc)}
+
 /* spinner */
 .spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.18);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;vertical-align:middle}
 .btn.acc .spin{border-color:rgba(0,0,0,.18);border-top-color:var(--acc-tx)}
@@ -213,6 +282,7 @@ details.sec>.body{padding:0 14px 14px}
 <nav class="tabs hide" id="nav"><div class="in">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Gym</button>
   <button data-tab="members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.4 3.4 0 010 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Členstvá</button>
+  <button data-tab="prs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>PRs</button>
   <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Ja</button>
   <button data-tab="admin" class="hide" id="navAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button>
 </div></nav>
@@ -257,7 +327,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
              set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
              del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
-const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, wantCheckin: /[?&]checkin/.test(location.search), push: { ready: false, on: false } };
+const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), push: { ready: false, on: false } };
 
 /* ---------- utils ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -330,7 +400,7 @@ function sheet(html, onMount) {
   closeSheet();
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov';
   ov.innerHTML = '<div class="sheet"><div class="grab"></div>' + html + '</div>';
-  ov.addEventListener('click', e => { if (e.target === ov) closeSheet(); });
+  ov.addEventListener('click', e => { if (e.target === ov && !ov.dataset.lock) closeSheet(); });
   document.body.appendChild(ov);
   if (onMount) onMount(ov.firstChild);
   return ov.firstChild;
@@ -387,19 +457,86 @@ async function boot() {
   $('#navAdmin').classList.toggle('hide', S.st.me.role !== 'admin');
   initPush();
   go(S.tab);
-  if (S.wantCheckin) {
-    S.wantCheckin = false;
-    history.replaceState(null, '', location.pathname);
-    go('home');
-    if (!S.st.myActive) openCheckin(); else toast('Už si prihlásený na tréning 💪');
+  const afterPopups = () => {
+    if (S.wantCheckin) {
+      S.wantCheckin = false;
+      history.replaceState(null, '', location.pathname);
+      go('home');
+      if (!S.st.myActive) openCheckin(); else toast('Už si prihlásený na tréning 💪');
+    }
+  };
+  if (S.st.rulesVer && S.st.rulesSeen !== S.st.rulesVer) openRules(true, () => membershipPopup(afterPopups));
+  else membershipPopup(afterPopups);
+}
+
+/* ---------- OKNO ČLENSTVA PO OTVORENÍ ---------- */
+function membershipPopup(next) {
+  const me = S.st.me, exp = me.status === 'expired' || me.status === 'none', due = me.status === 'due';
+  const key = 'ug_mpop_' + S.st.today + '_' + me.status;
+  let shown = false; try { shown = sessionStorage.getItem(key) === '1' || (due && LS.get('ug_duepop') === S.st.today); } catch (e) {}
+  if (S.st.pending || (!exp && !due) || shown || S.wantCheckin) { if (next) next(); return; }
+  try { sessionStorage.setItem(key, '1'); if (due) LS.set('ug_duepop', S.st.today); } catch (e) {}
+  const sh = sheet('<button class="sheet-x" id="mx">✕</button><div class="memmodal"><div class="ic">' + (exp ? '❗' : '⏳') + '</div>' +
+    (exp ? '<h3 style="font-size:21px;margin:8px 0">Tvoje členstvo vypršalo</h3><p class="sub" style="margin:0 0 4px">' + (me.validUntil ? 'Platnosť skončila <b style="color:var(--tx)">' + fmtD(me.validUntil) + '</b>.' : 'Zatiaľ nemáš aktívne členstvo.') + '</p><p class="sub" style="margin:0 0 16px">Pred ďalším tréningom si ho prosím obnov!</p>'
+      : '<h3 style="font-size:21px;margin:8px 0">Tvoje členstvo onedlho vyprší</h3><p class="sub" style="margin:0 0 4px">Platí do <b style="color:var(--tx)">' + fmtD(me.validUntil) + '</b>' + (me.daysLeft === 0 ? ' (dnes)' : ' (ešte ' + me.daysLeft + ' ' + (me.daysLeft === 1 ? 'deň' : me.daysLeft < 5 ? 'dni' : 'dní') + ')') + '.</p><p class="sub" style="margin:0 0 16px">Než ti skončí, môžeš si ho predĺžiť – nové obdobie nadviaže na koniec súčasného.</p>') +
+    '<button class="btn acc block" id="mren">' + (exp ? '🔄 Obnoviť členstvo' : '🔄 Predĺžiť členstvo') + '</button></div>');
+  let done = false; const fin = () => { if (!done) { done = true; if (next) next(); } };
+  sh.querySelector('#mx').onclick = () => { closeSheet(); fin(); };
+  sh.querySelector('#mren').onclick = () => { done = true; renew(); };
+  sh.parentNode.addEventListener('click', e => { if (e.target === sh.parentNode) fin(); });
+}
+
+/* ---------- PRAVIDLÁ ---------- */
+async function openRules(mustAck, next) {
+  const sh = sheet('<h3 style="font-size:21px">📜 Pravidlá gymu</h3>' + spinBlock());
+  let r; try { r = await api('rules', null, true); } catch (e) { closeSheet(); if (next) next(); return; }
+  const isA = S.st.me.role === 'admin';
+  if (!r.html) { sh.innerHTML = '<div class="grab"></div><h3 style="font-size:21px">📜 Pravidlá gymu</h3><p class="sub">Pravidlá zatiaľ nie sú zverejnené.</p>' + (isA ? '<button class="btn acc block" id="redit">✏️ Napísať pravidlá</button>' : '') + '<button class="btn ghost block" style="margin-top:8px" onclick="__close()">Zavrieť</button>'; const re = sh.querySelector('#redit'); if (re) re.onclick = () => openRulesEditor(''); return; }
+  const updated = mustAck && S.st.rulesSeen;
+  sh.innerHTML = '<div class="grab"></div>' + (mustAck ? '' : '<button class="sheet-x" onclick="__close()">✕</button>') +
+    '<h3 style="font-size:21px;margin-bottom:4px">📜 Pravidlá gymu</h3>' + (mustAck ? '<p class="sub small" style="margin:0 0 12px">' + (updated ? 'Pravidlá sa zmenili – prečítaj si ich prosím.' : 'Vitaj v UG Gym! 💪 Než začneš, prečítaj si prosím naše pravidlá.') + '</p>' : '<div style="height:8px"></div>') +
+    '<div class="rules">' + sanitize(r.html) + '</div>' +
+    (mustAck ? '<button class="btn acc block" style="margin-top:16px;padding:15px" id="rok">✓ Rozumiem a budem ich dodržiavať</button>' : '') +
+    (isA && !mustAck ? '<button class="btn ghost block" style="margin-top:10px" id="redit">✏️ Upraviť pravidlá</button>' : '');
+  if (mustAck) {
+    $('#ov').dataset.lock = '1';   // nedá sa zavrieť ťuknutím vedľa
+    sh.querySelector('#rok').onclick = async e => {
+      busy(e.currentTarget, true);
+      try { await api('rulesSeen', { ver: r.ver }); S.st.rulesSeen = r.ver; } catch (err) {}
+      closeSheet(); if (next) next();
+    };
   }
+  const re = sh.querySelector('#redit'); if (re) re.onclick = () => openRulesEditor(r.html);
+}
+
+function openRulesEditor(html) {
+  const sh = sheet('<h3 style="font-size:20px">✏️ Pravidlá gymu</h3><p class="sub small" style="margin:0 0 8px">H = sekcia, 1. = číslované pravidlá, • = zoznam. Po uložení ich členovia uvidia pri ďalšom otvorení appky.</p>' +
+    '<div class="ed-tools"><button data-c="h3">H</button><button data-c="p">T</button><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="ol">1.</button><button data-c="ul">•</button><button data-c="emoji">😀</button></div>' +
+    '<div class="emojis hide" id="emo">' + EMOJIS.map(e => '<button type="button" data-e="' + e + '">' + e + '</button>').join('') + '</div>' +
+    '<div class="ed rules" id="ed" contenteditable="true" style="max-height:55vh" data-ph="Napíš pravidlá…">' + sanitize(html) + '</div>' +
+    '<button class="btn acc block" style="margin-top:12px" id="rsave">Uložiť pravidlá</button>');
+  const ed = sh.querySelector('#ed'); let range = null;
+  const save = () => { const s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) range = s.getRangeAt(0).cloneRange(); };
+  ['keyup', 'mouseup', 'input', 'blur'].forEach(ev => ed.addEventListener(ev, save));
+  const restore = () => { ed.focus(); if (range) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(range); } };
+  sh.querySelectorAll('.ed-tools button').forEach(b => { b.addEventListener('mousedown', e => e.preventDefault()); b.onclick = () => {
+    const c = b.dataset.c; if (c === 'emoji') { sh.querySelector('#emo').classList.toggle('hide'); return; }
+    restore();
+    if (c === 'h3' || c === 'p') document.execCommand('formatBlock', false, c === 'h3' ? 'H3' : 'P');
+    else if (c === 'ol') document.execCommand('insertOrderedList'); else if (c === 'ul') document.execCommand('insertUnorderedList'); else document.execCommand(c);
+    save(); }; });
+  sh.querySelectorAll('[data-e]').forEach(b => { b.addEventListener('mousedown', e => e.preventDefault()); b.onclick = () => { restore(); document.execCommand('insertText', false, b.dataset.e); save(); }; });
+  sh.querySelector('#rsave').onclick = async e => {
+    if (!await ask('Uložiť pravidlá? Všetci členovia ich uvidia pri ďalšom otvorení appky a budú ich musieť potvrdiť.', 'Uložiť')) return;
+    try { await api('saveRules', { html: sanitize(ed.innerHTML) }); await refresh(); toast('Pravidlá uložené 📜'); closeSheet(); } catch (err) {}
+  };
 }
 
 async function refresh(first) {
   const st = await api('state', null, !first);
   S.st = st;
   updateBadges();
-  await Promise.all([syncAvatars(st.avVer), syncFeed(st.feedVer)]).catch(() => {});
+  await Promise.all([syncAvatars(st.avVer), syncFeed(st.feedVer), S.prs || S.tab === 'prs' ? syncPrs(st.prVer) : null]).catch(() => {});
   return st;
 }
 async function syncAvatars(v) {
@@ -412,7 +549,7 @@ async function syncAvatars(v) {
 async function syncFeed(v, force) {
   if (!force && S.feedVer === v && S.feed) return;
   const r = await api('feed', null, true);
-  S.feed = r.posts || []; S.feedVer = v;
+  S.feed = r.posts || []; S.feedVer = v; initReadSet();
 }
 
 function updateBadges() {
@@ -427,7 +564,7 @@ function go(tab) {
   if (tab === 'admin' && S.st.me.role !== 'admin') tab = 'home';
   S.tab = tab;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ({ home: renderHome, members: renderMembers, me: renderMe, admin: renderAdmin })[tab]();
+  ({ home: renderHome, members: renderMembers, prs: renderPRs, me: renderMe, admin: renderAdmin })[tab]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
@@ -474,8 +611,12 @@ function renderHome() {
     pushBanner() + memberBanner() + myCard +
     '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + active.length + '</span></h2>' +
     timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · kto skončil pred viac ako hodinou, zmizne</p>' +
-    feedHtml() + '</div>';
+    '<button class="statbtn" id="tstat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Štatistiky návštevnosti</button>' +
+    feedHtml() +
+    '<div class="quick"><button id="hcmp" class="q-warn">' + IC_ALERT + '<span>Anonymná správa</span></button><button id="hrules" class="q-help">' + IC_HELP + '<span>Pravidlá gymu</span></button><button id="hwa" class="q-wa">' + IC_WA + '<span>WhatsApp</span></button></div></div>';
   const cib = $('#cib'); if (cib) cib.onclick = openCheckin;
+  $('#tstat').onclick = openTraffic;
+  $('#hcmp').onclick = openComplaint; $('#hwa').onclick = openWhatsApp; $('#hrules').onclick = () => openRules(false);
   const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
   const endb = $('#endb'); if (endb) endb.onclick = async () => { busy(endb, true); try { await api('endSession'); await refresh(); S.all = null; toast('Dobrá práca! 💪'); renderHome(); } catch (e) { busy(endb, false); } };
   bindFeed();
@@ -515,7 +656,7 @@ function timeline() {
     const m = memberByKey(r.key);
     const bars = r.bars.map(x => {
       const l = pct(x.a), rr = pct(x.b), w = Math.max(rr - l, 0.015);
-      const lab = (w > 0.3 ? fmtT(x.a) + '–' + fmtT(x.b) : w > 0.16 ? (x.s.ended ? fmtT(x.a) : 'do ' + fmtT(x.b)) : '');
+      const lab = (w > 0.42 ? fmtT(x.a) + '–' + fmtT(x.b) : w > 0.21 ? (x.s.ended ? fmtT(x.a) : 'do ' + fmtT(x.b)) : '');
       return '<div class="tl-bar' + (x.s.ended ? ' done' : '') + (x.s.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%" title="' + fmtT(x.a) + '–' + fmtT(x.b) + '">' + lab + '</div>';
     }).join('');
     return '<div class="tl-row"><div class="tl-name" title="' + esc(m.name) + '">' + avHtml(r.key, m.name, 'xs') + '<span>' + esc(m.name) + '</span></div><div class="tl-track">' + bars + '</div></div>';
@@ -558,15 +699,31 @@ function feedHtml() {
   const head = '<h2 style="justify-content:space-between"><span>📰 Feed</span>' + (isA ? '<button class="btn sm acc" id="newpost" style="text-transform:none;letter-spacing:0">+ Nová správa</button>' : '') + '</h2>';
   if (!S.feed) return head + spinBlock();
   if (!S.feed.length) return head + '<div class="card center sub">Zatiaľ žiadne správy.</div>';
-  return head + S.feed.map(p => '<div class="post" data-post="' + p.id + '"><div class="post-head">' + avHtml(p.authorKey, p.author, 'sm') +
-    '<div class="grow"><div style="font-weight:700">' + esc(p.author) + '</div><div class="sub small">' + fmtDT(p.createdAt) + (p.editedAt ? ' · upravené' : '') + '</div></div>' +
+  const sorted = S.feed.filter(p => p.pinned).concat(S.feed.filter(p => !p.pinned));
+  const shown = S.feedAll ? sorted : sorted.slice(0, 3);
+  return head + shown.map(p => '<div class="post' + (p.pinned ? ' pinned' : '') + '" data-post="' + p.id + '"><div class="post-head">' + avHtml(p.authorKey, p.author, 'sm') +
+    '<div class="grow"><div class="row" style="gap:6px;flex-wrap:wrap"><b>' + esc(p.author) + '</b>' + (p.pinned ? '<span class="pinb">📌 Pripnuté</span>' : '') + (isUnread(p) ? '<span class="newb">NEW</span>' : '') + '</div><div class="sub small">' + fmtDT(p.createdAt) + (p.editedAt ? ' · upravené' : '') + '</div></div>' +
     (isA ? '<button class="btn sm ghost" data-pmenu="' + p.id + '">⋯</button>' : '') + '</div>' +
     (p.html ? '<div class="post-body' + (S.open[p.id] ? '' : ' clamp') + '">' + sanitize(p.html) + '</div><button class="more hide" data-more="' + p.id + '">' + (S.open[p.id] ? 'Čítaj menej ▲' : 'Čítaj viac ▼') + '</button>' : '') +
-    pollHtml(p) + '</div>').join('');
+    pollHtml(p) + '</div>').join('') +
+    (sorted.length > 3 ? '<button class="feedmore" id="feedmore">' + (S.feedAll ? 'Zobraziť menej ▲' : 'Zobraziť viac správ (' + (sorted.length - 3) + ') ▼') + '</button>' : '');
+}
+function readSet() { try { return JSON.parse(LS.get('ug_read') || 'null'); } catch (e) { return null; } }
+function isUnread(p) { const r = readSet(); return !!r && !r[p.id]; }
+function markRead(id) { const r = readSet() || {}; if (r[id]) return false; r[id] = 1; LS.set('ug_read', JSON.stringify(r)); return true; }
+function initReadSet() {   // prvé spustenie: staršie správy ber ako prečítané
+  if (readSet() || !S.feed) return;
+  const r = {}, lim = Date.now() - 3 * 864e5; S.feed.forEach(p => { if (new Date(p.createdAt).getTime() < lim) r[p.id] = 1; });
+  LS.set('ug_read', JSON.stringify(r));
 }
 
 function bindFeed() {
   const np = $('#newpost'); if (np) np.onclick = () => openEditor(null);
+  const fm = $('#feedmore'); if (fm) fm.onclick = () => { S.feedAll = !S.feedAll; renderHome(); if (!S.feedAll) $('#feedmore').scrollIntoView({ block: 'center' }); };
+  document.querySelectorAll('.post').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('[data-pmenu]')) return;
+    if (markRead(el.dataset.post)) { const b = el.querySelector('.newb'); if (b) b.remove(); }
+  }));
   document.querySelectorAll('.post').forEach(el => {
     const body = el.querySelector('.post-body'), mb = el.querySelector('[data-more]');
     if (!body || !mb) return;
@@ -613,7 +770,12 @@ function openEditor(post) {
     '<div id="pollbox" class="poll hide"><div class="row between"><b>📊 Anketa</b><button class="more" style="padding:0" id="pollx">Odstrániť</button></div>' +
     '<label>Otázka</label><input id="pq" placeholder="napr. Prídeš v sobotu na sanitačný deň?"><label>Možnosti</label><div id="popts"></div>' +
     '<button class="btn sm ghost" id="padd" style="margin-top:6px">+ možnosť</button>' + (post && poll ? '<p class="sub small">Ak zmeníš otázku alebo možnosti, doterajšie hlasy sa vymažú.</p>' : '') + '</div>' +
+    '<div class="grid2" style="align-items:end"><div><label>📌 Pripnúť na vrch</label><select id="ppin">' +
+      (post && post.pinned ? '<option value="keep" selected>Ponechať (' + (post.pinUntil === 'forever' ? 'natrvalo' : 'do ' + fmtD(post.pinUntil.slice(0, 10))) + ')</option>' : '') +
+      '<option value="">Nepripnúť</option><option value="week">Na týždeň</option><option value="month">Na mesiac</option><option value="forever">Natrvalo</option><option value="days">Iné (počet dní)</option></select></div>' +
+      '<div><input id="ppd" class="hide" inputmode="numeric" placeholder="počet dní"></div></div><p class="sub small" style="margin:4px 2px 0">Pripnuté môžu byť najviac 3 správy naraz.</p>' +
     '<button class="btn acc block" style="margin-top:14px" id="psend">' + (post ? 'Uložiť' : 'Zverejniť a poslať notifikáciu') + '</button>');
+  sh.querySelector('#ppin').onchange = () => sh.querySelector('#ppd').classList.toggle('hide', sh.querySelector('#ppin').value !== 'days');
   const ed = sh.querySelector('#ed'); let range = null;
   const save = () => { const s = window.getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) range = s.getRangeAt(0).cloneRange(); };
   ['keyup', 'mouseup', 'input', 'blur'].forEach(ev => ed.addEventListener(ev, save));
@@ -649,17 +811,255 @@ function openEditor(post) {
     if (!ed.textContent.trim() && !pl) return toast('Napíš správu');
     busy(btn, true);
     try {
-      await api('savePost', { id: post ? post.id : undefined, html: ed.textContent.trim() ? html : '', poll: pl });
+      const pv = sh.querySelector('#ppin').value;
+      let pin = pv || null;
+      if (pv === 'days') { const n = parseInt(sh.querySelector('#ppd').value, 10); if (!(n > 0)) { busy(btn, false); return toast('Zadaj počet dní'); } pin = { days: n }; }
+      await api('savePost', { id: post ? post.id : undefined, html: ed.textContent.trim() ? html : '', poll: pl, pin: pin });
       closeSheet(); await refresh(); await syncFeed(S.st.feedVer, true); toast(post ? 'Uložené' : 'Zverejnené 📣'); go('home');
     } catch (err) { busy(btn, false); }
   };
   if (!post) setTimeout(() => ed.focus(), 50);
 }
 
+/* ---------- IKONKY ---------- */
+const IC_ALERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9.5" stroke-width="2"/></svg>';
+const IC_HELP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" stroke-width="2"/><path d="M9.3 9.3a2.8 2.8 0 015.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg>';
+const IC_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.15h-.01a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 012.41 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>';
+const IC_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>';
+const CROWN_COL = { 1: ['#f5c518', '#b8860b'], 2: ['#d5dbe3', '#8a94a3'], 3: ['#e0995a', '#9a5a22'] };
+function crown(rank, size) {
+  const c = CROWN_COL[rank]; if (!c) return '';
+  return '<svg width="' + size + '" height="' + Math.round(size * .78) + '" viewBox="0 0 32 25"><path d="M2 8l7 6 7-11 7 11 7-6-3 15H5z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.6" stroke-linejoin="round"/><circle cx="2.5" cy="7.5" r="2.2" fill="' + c[0] + '" stroke="' + c[1] + '"/><circle cx="16" cy="2.6" r="2.2" fill="' + c[0] + '" stroke="' + c[1] + '"/><circle cx="29.5" cy="7.5" r="2.2" fill="' + c[0] + '" stroke="' + c[1] + '"/><rect x="5" y="19.5" width="22" height="3.5" rx="1" fill="' + c[1] + '"/></svg>';
+}
+
+/* ---------- SŤAŽNOSŤ ---------- */
+function openComplaint() {
+  const sh = sheet('<h3 style="font-size:20px">📢 Anonymná správa</h3>' +
+    '<p class="sub" style="margin:0 0 8px">Niečo ťa trápi? Neporiadok, pokazené náradie, niekto nevracia kotúče…</p>' +
+    '<ul class="sub small" style="padding-left:18px;margin:0 0 12px"><li>Správa príde ako notifikácia <b>všetkým členom</b>.</li><li>V notifikácii <b>nebude tvoje meno</b> – ostatní členovia neuvidia, kto ju poslal.</li><li>Píš slušne a vecne, nech sa to dá vyriešiť. 🙏</li></ul>' +
+    '<textarea id="cmpt" rows="4" maxlength="500" placeholder="Napíš, čo ťa trápi…"></textarea><div class="sub small" style="text-align:right" id="cmpc">0/500</div>' +
+    '<div class="grid2" style="margin-top:10px"><button class="btn ghost" onclick="__close()">Zrušiť</button><button class="btn acc" id="cmps">Zverejniť</button></div>');
+  const t = sh.querySelector('#cmpt'); t.oninput = () => { sh.querySelector('#cmpc').textContent = t.value.length + '/500'; };
+  setTimeout(() => t.focus(), 50);
+  sh.querySelector('#cmps').onclick = async e => {
+    if (t.value.trim().length < 3) return toast('Napíš, čo ťa trápi');
+    const b = e.currentTarget; busy(b, true);
+    try { await api('complain', { text: t.value }); closeSheet(); toast('Odoslané všetkým členom 📢'); } catch (err) { busy(b, false); }
+  };
+}
+
+/* ---------- WHATSAPP ---------- */
+function openWhatsApp() {
+  const url = S.st.whatsapp;
+  const sh = sheet('<h3 style="font-size:20px;text-align:center">Pridaj sa do našej WhatsApp komunity</h3>' +
+    '<p class="sub center" style="margin:6px 0">Nech ti neunikne žiadne hlasovanie, oznamy, PRká a mnoho ďalšieho. 💪</p>' +
+    '<p class="sub center small" style="margin:0 0 4px">Pridáš sa kliknutím na ikonu nižšie – a nezabudni sa následne pridať aj do jednotlivých chatov.</p>' +
+    (url ? '<a class="wa-big" href="' + esc(url) + '" target="_blank" rel="noopener" id="wago">' + IC_WA + '</a>' :
+      '<div class="banner warn" style="margin-top:12px"><div class="grow">Odkaz na WhatsApp ešte nie je nastavený.' + (S.st.me.role === 'admin' ? ' Vlož ho do Google tabuľky → hárok Settings → <b>WHATSAPP_URL</b>.' : ' Ozvi sa adminovi.') + '</div></div>') +
+    '<button class="btn ghost block" style="margin-top:8px" onclick="__close()">Zrušiť</button>');
+  const go = sh.querySelector('#wago'); if (go) go.onclick = () => setTimeout(closeSheet, 300);
+}
+
+/* ---------- PRs ---------- */
+const PR_UNIT = { kg: 'kg', reps: 'opak.', time: '', m: 'm', other: '' };
+const PR_UNIT_LABEL = { kg: 'Váha (kg)', reps: 'Opakovania', time: 'Čas (m:ss)', m: 'Vzdialenosť (m)', other: 'Iné číslo' };
+function fmtPr(v, unit) {
+  if (unit === 'time') { const t = Math.round(v), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); }
+  return (Math.round(v * 100) / 100).toString().replace('.', ',') + (PR_UNIT[unit] ? ' ' + PR_UNIT[unit] : '');
+}
+function parsePr(str, unit) {
+  str = String(str || '').trim().replace(',', '.');
+  if (unit === 'time' && str.indexOf(':') >= 0) { const p = str.split(':').map(Number); if (p.some(isNaN)) return NaN; return p.reduce((a, x) => a * 60 + x, 0); }
+  return parseFloat(str);
+}
+async function syncPrs(v, force) {
+  if (!force && S.prVer === v && S.prs) return;
+  const r = await api('prs', null, true);
+  S.prs = r; S.prVer = v;
+}
+
+function prRow(e, unit, mineKey) {
+  return '<div class="prr' + (e.key === mineKey ? ' me' : '') + '"><div class="rk">' + e.rank + '.</div><div class="cw">' + crown(e.rank, 20) + '</div>' +
+    avHtml(e.key, e.name, 'sm') + '<div class="grow nm" style="font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(e.name) + '</div><div class="vl">' + esc(fmtPr(e.value, unit)) + '</div></div>';
+}
+
+async function renderPRs() {
+  const isA = S.st.me.role === 'admin';
+  if (!S.prs) {
+    $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>PRs</h1></div>' + spinBlock() + '</div>';
+    try { await syncPrs(S.st.prVer, true); } catch (e) { return; }
+    if (S.tab !== 'prs') return;
+  }
+  const d = S.prs, me = S.st.me.key;
+  const t = d.top, pod = (x, cls, rank) => x ? '<div class="pod ' + cls + '"><div class="cr">' + crown(rank, rank === 1 ? 40 : 30) + '</div>' + avHtml(x.key, x.name) +
+    '<div class="nm">' + esc(x.name) + '</div><div class="pt">' + x.pts.toString().replace('.', ',') + ' b · ' + x.cats + ' kat.</div></div>' : '<div class="pod ' + cls + '"></div>';
+  $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>PRs</h1>' + (isA ? '<button class="btn sm acc" id="newcat">+ Kategória</button>' : '') + '</div>' +
+    '<div class="card" style="text-align:center;padding-bottom:10px"><div style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--mut)">🏆 Najocenenejší</div>' +
+    (t.length ? '<div class="podium">' + pod(t[1], 's', 2) + pod(t[0], 'g', 1) + pod(t[2], 'b', 3) + '</div>' : '<p class="sub">Zatiaľ žiadne rekordy.</p>') +
+    '<button class="more" id="howpts" style="font-size:12px">Ako sa počítajú body?</button></div>' +
+    '<p class="sub small" style="margin:10px 2px 14px">Chceš sa dostať na tabuľu? Pridaj video cviku do WhatsApp skupiny, členovia odhlasujú, či bola technika OK, a admin ťa zapíše. 🎥</p>' +
+    (d.cats.length ? d.cats.map(c => '<div class="prc" data-cat="' + c.id + '"><div class="prc-h"><b class="grow">' + esc(c.name) + '</b><span class="chip st-none">' + (c.unit === 'time' ? '⏱ čas' : c.unit === 'kg' ? 'kg' : c.unit === 'reps' ? 'opakovania' : c.unit === 'm' ? 'm' : '#') + (c.better === 'lower' ? ' · menej = lepšie' : '') + '</span></div>' +
+      (c.entries.length ? c.entries.slice(0, 3).map(e => prRow(e, c.unit, me)).join('') : '<p class="sub small" style="margin:4px 0">Zatiaľ nikto – buď prvý!</p>') +
+      (c.entries.length > 3 ? '<div class="sub small" style="text-align:center;margin-top:6px">+ ďalší ' + (c.entries.length - 3) + ' · ťukni pre celé poradie</div>' : '') + '</div>').join('')
+      : '<div class="card center sub">Zatiaľ žiadne kategórie.' + (isA ? ' Pridaj prvú tlačidlom „+ Kategória“.' : '') + '</div>') + '</div>';
+  const nc = $('#newcat'); if (nc) nc.onclick = () => openCatEdit(null);
+  $('#howpts').onclick = () => sheet('<h3>Ako sa počítajú body?</h3><p class="sub">V každej kategórii s <b>N</b> účastníkmi dostaneš za umiestnenie <b>10 × (N − poradie + 1) / N</b> bodov:</p><ul class="sub" style="padding-left:18px"><li>1. miesto = vždy <b>10 b</b></li><li>posledné miesto = 10 / N b (aj účasť sa ráta)</li><li>body sa sčítajú zo všetkých kategórií</li><li>pri rovnosti rozhoduje počet zlatých, potom strieborných a bronzových</li></ul><p class="sub small">Takto vyhrá ten, kto je vysoko v čo najviac kategóriách – nie len ten, kto ich má najviac.</p><button class="btn block" onclick="__close()">OK</button>');
+  document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => openCat(el.dataset.cat));
+}
+
+function openCat(id) {
+  const c = S.prs.cats.find(x => x.id === id); if (!c) return;
+  const isA = S.st.me.role === 'admin', me = S.st.me.key;
+  const sh = sheet('<div class="row between"><h3 style="font-size:20px;margin:0">' + esc(c.name) + '</h3>' + (isA ? '<button class="btn sm ghost" id="cedit">✏️</button>' : '') + '</div>' +
+    '<p class="sub small" style="margin:4px 0 10px">' + PR_UNIT_LABEL[c.unit] + (c.better === 'lower' ? ' · menej = lepšie' : ' · viac = lepšie') + ' · ' + c.entries.length + ' ' + (c.entries.length === 1 ? 'účastník' : 'účastníkov') + '</p>' +
+    (isA ? '<button class="btn acc block" id="padd" style="margin-bottom:10px">+ Pridať výsledok</button>' : '') +
+    '<div class="card" style="padding:4px 12px">' + (c.entries.length ? c.entries.map(e => '<div style="position:relative">' + prRow(e, c.unit, me) +
+      '<div class="sub small" style="margin:-4px 0 4px 53px">' + fmtD(e.date) + (e.note ? ' · ' + esc(e.note) : '') + (isA ? ' · <button class="copy" data-pe="' + e.id + '">upraviť</button>' : '') + '</div></div>').join('') : '<p class="sub">Zatiaľ žiadne výsledky.</p>') + '</div>' +
+    '<button class="btn ghost block" style="margin-top:10px" onclick="__close()">Zavrieť</button>');
+  if (isA) {
+    sh.querySelector('#cedit').onclick = () => openCatEdit(c);
+    sh.querySelector('#padd').onclick = () => openPrEdit(c, null);
+    sh.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => openPrEdit(c, c.entries.find(e => e.id === b.dataset.pe)));
+  }
+}
+
+async function afterPr(reopenCat) {
+  await refresh(); await syncPrs(S.st.prVer, true);
+  closeSheet(); if (S.tab === 'prs') renderPRs();
+  if (reopenCat) openCat(reopenCat);
+}
+
+function openCatEdit(c) {
+  const sh = sheet('<h3 style="font-size:20px">' + (c ? 'Upraviť kategóriu' : 'Nová kategória') + '</h3>' +
+    '<label>Názov</label><input id="cn" placeholder="napr. Bench press, Zhyby, Plank" value="' + esc(c ? c.name : '') + '">' +
+    '<label>Čo sa meria</label><select id="cu">' + Object.keys(PR_UNIT_LABEL).map(k => '<option value="' + k + '"' + (c && c.unit === k ? ' selected' : '') + '>' + PR_UNIT_LABEL[k] + '</option>').join('') + '</select>' +
+    '<label>Lepší výsledok je</label><select id="cb"><option value="higher">Viac (váha, opakovania, čas výdrže)</option><option value="lower"' + (c && c.better === 'lower' ? ' selected' : '') + '>Menej (čas behu, rýchlosť)</option></select>' +
+    '<button class="btn acc block" style="margin-top:14px" id="csave">Uložiť</button>' + (c ? '<button class="btn red block" style="margin-top:8px" id="cdel">Zmazať kategóriu</button>' : ''));
+  sh.querySelector('#csave').onclick = async e => {
+    const b = e.currentTarget; busy(b, true);
+    try { await api('savePrCat', { id: c ? c.id : undefined, name: $('#cn').value, unit: $('#cu').value, better: $('#cb').value }); toast('Uložené'); await afterPr(c ? c.id : null); } catch (err) { busy(b, false); }
+  };
+  const del = sh.querySelector('#cdel'); if (del) del.onclick = async () => {
+    if (!await ask('Zmazať kategóriu „' + c.name + '“ aj so všetkými výsledkami?', 'Zmazať', true)) return;
+    await api('deletePrCat', { id: c.id }); toast('Zmazané'); await afterPr();
+  };
+}
+
+async function openPrEdit(c, e) {
+  if (!S.ad) { try { await loadAdmin(); } catch (err) { return; } }
+  const ms = S.ad.members.filter(m => m.active).sort((a, b) => a.name.localeCompare(b.name, 'sk'));
+  const cur = e ? S.ad.members.find(m => m.key === e.key) : null;
+  const sh = sheet('<h3 style="font-size:20px">' + esc(c.name) + ' – ' + (e ? 'upraviť výsledok' : 'nový výsledok') + '</h3>' +
+    '<label>Člen</label><select id="pm"><option value="">— vyber —</option>' + ms.map(m => '<option value="' + m.id + '"' + (cur && cur.id === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>' +
+    '<div class="grid2"><div><label>' + PR_UNIT_LABEL[c.unit] + '</label><input id="pv" inputmode="decimal" placeholder="' + (c.unit === 'time' ? '3:45' : 'napr. 100') + '" value="' + (e ? esc(c.unit === 'time' ? fmtPr(e.value, 'time') : String(e.value).replace('.', ',')) : '') + '"></div>' +
+    '<div><label>Dátum</label><input id="pd" type="date" value="' + (e ? e.date : S.st.today) + '"></div></div>' +
+    '<label>Poznámka (nepovinné)</label><input id="pn" maxlength="80" placeholder="napr. odhlasované 9:1" value="' + esc(e ? e.note || '' : '') + '">' +
+    (e ? '' : '<p class="sub small">Všetci členovia dostanú notifikáciu o novom PR. Ak má člen v kategórii lepší výsledok, ráta sa ten lepší.</p>') +
+    '<button class="btn acc block" style="margin-top:12px" id="psv">Uložiť</button>' + (e ? '<button class="btn red block" style="margin-top:8px" id="pdel">Zmazať výsledok</button>' : ''));
+  sh.querySelector('#psv').onclick = async ev => {
+    const v = parsePr($('#pv').value, c.unit);
+    if (!$('#pm').value) return toast('Vyber člena'); if (!(v > 0)) return toast('Zadaj platný výsledok');
+    const b = ev.currentTarget; busy(b, true);
+    try { await api('savePr', { id: e ? e.id : undefined, catId: c.id, memberId: $('#pm').value, value: v, date: $('#pd').value, note: $('#pn').value }); toast(e ? 'Uložené' : 'Pridané 🏆'); await afterPr(c.id); }
+    catch (err) { busy(b, false); }
+  };
+  const del = sh.querySelector('#pdel'); if (del) del.onclick = async () => {
+    if (!await ask('Zmazať tento výsledok?', 'Zmazať', true)) return;
+    await api('deletePr', { id: e.id }); toast('Zmazané'); await afterPr(c.id);
+  };
+}
+
+/* ---------- ŠTATISTIKY NÁVŠTEVNOSTI ---------- */
+const WD = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'], WDL = ['pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota', 'nedeľa'];
+const _lp = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', hourCycle: 'h23' });
+const WMAP = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+function localWH(ms) { const p = {}; _lp.formatToParts(ms).forEach(x => { p[x.type] = x.value; }); return [WMAP[p.weekday], +p.hour]; }
+
+function computeTraffic(all) {
+  const now = Date.now(), DAYS = 30, from = now - DAYS * 864e5;
+  const list = all.sessions.filter(s => s[2] > from && s[2] > s[1]);
+  const occ = WD.map(() => new Array(24).fill(0));   // minúty prítomnosti [deň][hodina]
+  const visits = new Array(7).fill(0), dayCount = new Array(7).fill(0);
+  for (let d = 0; d < DAYS; d++) dayCount[localWH(now - d * 864e5)[0]]++;
+  let totalMin = 0, longest = null; const members = {}, dates = {};
+  list.forEach(s => {
+    const a = Math.max(s[1], from), b = s[2];
+    for (let t = a; t < b; t += 300000) { const wh = localWH(t); occ[wh[0]][wh[1]] += Math.min(5, (b - t) / 60000); }
+    if (s[1] >= from) {
+      visits[localWH(s[1])[0]]++; members[s[0]] = 1; dates[dayKey(s[1])] = 1;
+      const m = (s[2] - s[1]) / 60000; totalMin += m;
+      if (!longest || m > longest.min) longest = { min: m, key: s[0], at: s[1] };
+    }
+  });
+  const started = list.filter(s => s[1] >= from);
+  const avg = occ.map((row, w) => row.map(m => dayCount[w] ? m / 60 / dayCount[w] : 0));
+  // špička súčasnej prítomnosti
+  const ev = []; started.forEach(s => { ev.push([s[1], 1]); ev.push([s[2], -1]); });
+  ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]); let cur = 0, peak = 0, peakAt = 0;
+  ev.forEach(e => { cur += e[1]; if (cur > peak) { peak = cur; peakAt = e[0]; } });
+  let best = { v: 0 }, flat = [];
+  avg.forEach((row, w) => row.forEach((v, h) => { if (v > best.v) best = { v: v, w: w, h: h }; if (v > 0.05) flat.push({ v: v, w: w, h: h }); }));
+  const hourAll = new Array(24).fill(0); avg.forEach(row => row.forEach((v, h) => { hourAll[h] += v / 7; }));
+  const active = hourAll.map((v, h) => ({ v: v, h: h })).filter(x => x.v > 0.05);
+  const quiet = active.length > 2 ? active.slice().sort((x, y) => x.v - y.v)[0] : null;
+  return { avg, visits: visits.map((v, w) => dayCount[w] ? v / dayCount[w] : 0), total: started.length, totalMin, avgMin: started.length ? totalMin / started.length : 0,
+    members: Object.keys(members).length, activeDays: Object.keys(dates).length, peak, peakAt, best, quiet, longest, hourAll };
+}
+
+function openTraffic() {
+  const sh = sheet('<h3 style="font-size:20px">📊 Návštevnosť gymu</h3><p class="sub small" style="margin:0 0 10px">Priemer za posledných 30 dní</p>' + spinBlock());
+  loadAll(true).then(all => { if ($('#ov')) drawTraffic(sh, computeTraffic(all), 'hours', localWH(Date.now())[0]); }).catch(() => { sh.innerHTML = '<div class="grab"></div><p class="sub center">Štatistiky sa nepodarilo načítať.</p>'; });
+}
+
+function busyWord(v, max) { const r = max ? v / max : 0; return v < 0.05 ? 'Zvyčajne prázdno' : r < 0.35 ? 'Zvyčajne pokojne' : r < 0.7 ? 'Zvyčajne trochu rušno' : 'Zvyčajne najrušnejšie'; }
+
+function drawTraffic(sh, T, tab, day) {
+  const nowWH = localWH(Date.now()), liveNow = activeKeys().length;
+  const fmtN = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  let body = '';
+  if (tab === 'hours') {
+    const row = T.avg[day], H0 = 5, H1 = 23;
+    const max = Math.max(0.5, ...T.avg.map(r => Math.max(...r.slice(H0, H1 + 1))));
+    const isToday = day === nowWH[0];
+    body = '<div class="pick" style="margin-bottom:12px">' + WD.map((d, i) => '<button data-day="' + i + '" class="' + (i === day ? 'on' : '') + '">' + d + '</button>').join('') + '</div>' +
+      (isToday ? '<div class="row" style="margin-bottom:8px"><span class="pulse"></span><b>Teraz: ' + liveNow + ' ' + (liveNow === 1 ? 'človek' : liveNow > 1 && liveNow < 5 ? 'ľudia' : 'ľudí') + '</b><span class="sub small">· ' + busyWord(row[nowWH[1]], max).toLowerCase() + ' o tomto čase</span></div>' : '') +
+      '<div class="tbars">' + row.slice(H0, H1 + 1).map((v, i) => { const h = H0 + i, cur = isToday && h === nowWH[1];
+        return '<div class="tb' + (cur ? ' cur' : '') + '" title="' + h + ':00 · ' + fmtN(v) + '"><i style="height:' + Math.max(2, v / max * 100) + '%"></i>' + (cur && liveNow ? '<em style="bottom:' + Math.min(97, liveNow / max * 100) + '%"></em>' : '') + '</div>'; }).join('') + '</div>' +
+      '<div class="tlab">' + row.slice(H0, H1 + 1).map((v, i) => '<span>' + ((H0 + i) % 3 === 0 ? (H0 + i) : '') + '</span>').join('') + '</div>' +
+      '<p class="sub small" style="margin:8px 0 0">Výška stĺpca = priemerný počet ľudí v gyme v danú hodinu (' + WDL[day] + ').' + (isToday && liveNow ? ' Červená čiarka = práve teraz.' : '') + '</p>';
+  } else if (tab === 'days') {
+    const mx = Math.max(0.5, ...T.visits);
+    const order = T.visits.map((v, w) => ({ v, w })).sort((a, b) => b.v - a.v);
+    body = '<div class="dbars">' + T.visits.map((v, w) => '<div class="db' + (w === nowWH[0] ? ' cur' : '') + '"><b>' + fmtN(v) + '</b><i style="height:' + Math.max(3, v / mx * 100) + '%"></i><span>' + WD[w] + '</span></div>').join('') + '</div>' +
+      '<p class="sub small" style="margin:8px 0 0">Priemerný počet tréningov v daný deň týždňa.</p>' +
+      (T.total ? '<div class="grid2" style="margin-top:12px"><div class="stat"><b style="font-size:18px">' + WDL[order[0].w] + '</b><span>najrušnejší deň</span></div><div class="stat"><b style="font-size:18px">' + WDL[order[6].w] + '</b><span>najpokojnejší deň</span></div></div>' : '');
+  } else {
+    const lm = T.longest ? memberByKey(T.longest.key) : null;
+    const st = (big, small) => '<div class="stat"><b style="font-size:20px">' + big + '</b><span>' + small + '</span></div>';
+    body = '<div class="grid2">' +
+      st(T.total + '×', 'tréningov za 30 dní') + st(fmtN(T.total / 30), 'tréningov denne (priemer)') +
+      st(dur(T.avgMin), 'priemerný čas v gyme') + st(hours(T.totalMin), 'spolu odcvičené') +
+      st(T.members, 'aktívnych členov') + st(Math.min(30, T.activeDays) + '/30', 'dní, keď niekto cvičil') +
+      st(T.best.v ? WD[T.best.w] + ' ' + T.best.h + ':00' : '–', 'najväčšia špička (' + fmtN(T.best.v || 0) + ' ľudí)') +
+      st(T.quiet ? T.quiet.h + ':00' : '–', 'najpokojnejšia hodina') +
+      st(T.peak + ' ' + (T.peak === 1 ? 'človek' : T.peak > 1 && T.peak < 5 ? 'ľudia' : 'ľudí'), 'najviac naraz' + (T.peakAt ? ' (' + fmtD(dayKey(T.peakAt)).replace(/\s/g, '') + ')' : '')) +
+      st(T.longest ? dur(T.longest.min) : '–', 'najdlhší tréning' + (lm ? ' · ' + esc(lm.name) : '')) + '</div>';
+  }
+  sh.innerHTML = '<div class="grab"></div><h3 style="font-size:20px">📊 Návštevnosť gymu</h3><p class="sub small" style="margin:0 0 10px">Priemer za posledných 30 dní · ' + T.total + ' tréningov</p>' +
+    '<div class="seg" style="margin-bottom:14px">' + [['hours', 'Hodiny'], ['days', 'Dni'], ['all', 'Prehľad']].map(x => '<button data-tab="' + x[0] + '" class="' + (x[0] === tab ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+    (T.total ? body : '<p class="sub center">Zatiaľ málo dát – štatistiky sa naplnia, keď sa ľudia začnú prihlasovať cez appku.</p>') +
+    '<button class="btn ghost block" style="margin-top:14px" onclick="__close()">Zavrieť</button>';
+  sh.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => drawTraffic(sh, T, b.dataset.tab, day));
+  sh.querySelectorAll('[data-day]').forEach(b => b.onclick = () => drawTraffic(sh, T, 'hours', +b.dataset.day));
+}
+
 function openCheckin() {
   const d = S.st.durations, now = Date.now();
   const opt = (lv, ic, name, min) => '<button class="lvl" data-lv="' + lv + '"><div class="ic">' + ic + '</div><div class="grow"><b>' + name + '</b><span class="sub">~' + dur(min) + ' · do ' + fmtT(now + min * 60000) + '</span></div></button>';
-  const sh = sheet('<h3 style="font-size:20px">Ako dlho ideš cvičiť?</h3><p class="sub" style="margin:0 0 14px">Ostatní dostanú notifikáciu, že si prišiel.</p>' +
+  const me = S.st.me, exp = me.status === 'expired' || me.status === 'none';
+  const warn = S.st.pending ? '' : exp ? '<div class="banner err"><div style="font-size:20px">❗</div><div class="grow"><b>Tvoje členstvo vypršalo' + (me.validUntil ? ' ' + fmtD(me.validUntil) : '') + '.</b><br>Pred ďalším tréningom si ho prosím obnov.</div><button class="btn sm acc" onclick="__renew()">Obnoviť</button></div>'
+    : me.status === 'due' ? '<div class="banner warn"><div style="font-size:20px">⏳</div><div class="grow">Tvoje členstvo onedlho vyprší (' + fmtD(me.validUntil) + '). Než ti skončí, môžeš si ho predĺžiť.</div><button class="btn sm acc" onclick="__renew()">Predĺžiť</button></div>' : '';
+  const sh = sheet('<h3 style="font-size:20px">Ako dlho ideš cvičiť?</h3><p class="sub" style="margin:0 0 14px">Ostatní dostanú notifikáciu, že si prišiel. 5 minút pred koncom ti pripomenieme, aby si si prípadne predĺžil.</p>' + warn +
     opt('short', '⚡', 'Krátko', d.short) + opt('medium', '🔥', 'Stredne', d.medium) + opt('long', '🦍', 'Dlhšie', d.long) +
     '<button class="btn ghost block" onclick="__close()">Zrušiť</button>');
   sh.querySelectorAll('[data-lv]').forEach(b => b.onclick = async () => {
@@ -889,10 +1289,13 @@ function pushStatus() {
 }
 const NOTIF_LABELS = [
   ['checkin', '💪 Niekto začal cvičiť', 'keď sa niekto prihlási na tréning'],
+  ['ending', '⏰ Koniec môjho tréningu', '5 minút pred koncom – možnosť predĺžiť'],
   ['expiring', '⏳ Členstvo čoskoro vyprší', 'pár dní pred koncom'],
   ['expired', '❗ Členstvo vypršalo', 'v deň konca a deň po ňom'],
   ['payment', '✅ Platba schválená', 'keď admin potvrdí platbu a predĺži členstvo'],
   ['feed', '📰 Nová správa vo feede', 'keď admin pridá novú správu alebo anketu'],
+  ['pr', '🏆 Nový PR', 'keď niekto pribudne na tabuľu rekordov'],
+  ['complaint', '📢 Anonymné správy', 'keď niekto pošle anonymnú správu / sťažnosť'],
 ];
 function pushBox() {
   const on = DEMO || S.push.on;
@@ -967,6 +1370,8 @@ function drawAdmin(openId) {
 
     sec('pay', '💶 Platby na potvrdenie' + (pend.length ? ' <span class="badge">' + pend.length + '</span>' : ''), pend.length ? pend.map(p =>
       '<div class="card" style="background:var(--card2)"><div class="row between"><div><b>' + esc(p.name) + '</b><div class="sub small">' + esc(p.plan) + ' · ' + fmtD(p.paidDate) + ' · VS ' + esc(p.memberId) + '</div></div><b style="font-size:18px">' + money(p.amount) + '</b></div>' +
+      (p.months ? '<div class="grid2" style="margin-top:8px;align-items:end"><div><label style="margin-top:0">Platné od</label><input type="date" data-start="' + p.id + '" data-m="' + p.months + '" value="' + esc(p.suggestStart) + '"></div><div class="sub small" style="padding-bottom:12px">do <b style="color:var(--tx)" data-to="' + p.id + '">' + fmtD(addMonths(p.suggestStart, p.months)) + '</b></div></div>' +
+        '<p class="sub small" style="margin:2px 0 0">' + (p.memberValidUntil && p.memberValidUntil >= p.paidDate ? 'Zaplatil počas platného členstva → nadväzuje na ' + fmtD(p.memberValidUntil) + '.' : 'Členstvo vtedy neplatilo → platí odo dňa platby' + (p.memberValidUntil ? ' (predošlé skončilo ' + fmtD(p.memberValidUntil) + ')' : '') + '. Skontroluj dátum na účte.') + '</p>' : '<p class="sub small" style="margin:6px 0 0">+' + p.entries + ' vstupov</p>') +
       '<div class="grid2" style="margin-top:10px"><button class="btn red sm" data-rej="' + p.id + '">Nenašiel som</button><button class="btn acc sm" data-ok="' + p.id + '">✓ Potvrdiť</button></div></div>').join('') +
       '<p class="sub small">Po potvrdení sa členstvo automaticky predĺži a suma sa pripočíta k stavu účtu.</p>' : '<p class="sub" style="margin:0">Nič nečaká. 👌</p>', pend.length > 0) +
 
@@ -994,6 +1399,8 @@ function drawAdmin(openId) {
 
     sec('keys', '🔑 Kľúče', '<div class="list">' + (ad.keys.map(k => '<div class="it"><div class="grow">' + esc(k.name) + '</div><span class="sub">' + (k.deposit ? 'záloha ' + esc(k.deposit) + ' €' : 'bez zálohy') + '</span></div>').join('') || '<p class="sub">Nikto</p>') + '</div><p class="sub small">Upravuje sa priamo v Google tabuľke (hárok Keys).</p>') +
 
+    sec('cmp', '📢 Anonymné správy' + (ad.complaints && ad.complaints.length ? ' <span class="mut small">· ' + ad.complaints.length + '</span>' : ''), '<p class="sub small" style="margin-top:0">Odosielateľa vidíš len ty (admin). Ostatní členovia dostali správu bez mena.</p><div class="list">' +
+      ((ad.complaints || []).map(c => '<div class="it"><div class="grow"><div>' + esc(c.text) + '</div><div class="sub small">' + fmtDT(c.createdAt) + ' · od: <b>' + esc(c.name) + '</b></div></div><button class="copy" data-dcmp="' + c.id + '">✕</button></div>').join('') || '<p class="sub">Zatiaľ žiadne.</p>') + '</div>') +
     sec('bc', '📣 Notifikácia všetkým', '<textarea id="bct" rows="3" placeholder="napr. V sobotu o 10:00 sanitačný deň, príďte pomôcť!"></textarea><div class="grid2" style="margin-top:10px"><button class="btn" id="tpush">Test (len mne)</button><button class="btn acc" id="bcs">Odoslať všetkým</button></div>') +
 
     sec('qr', '🔳 QR kód do gymu', '<p class="sub" style="margin-top:0">Vytlač a nalep pri vchod. Po naskenovaní sa hneď otvorí výber dĺžky tréningu.</p><div class="qrbox"><img id="gymqr" alt=""></div><p class="sub small center" style="word-break:break-all">' + esc(APP_URL + '?checkin=1') + '</p><button class="btn acc block" id="prq">🖨️ Vytlačiť plagát</button>') +
@@ -1001,7 +1408,8 @@ function drawAdmin(openId) {
 
   if (opened) { const d = document.getElementById(opened); if (d) d.open = true; }
   // bindings
-  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { busy(b, true); try { await api('confirmPayment', { paymentId: b.dataset.ok }); toast('Potvrdené ✓ Členovi prišla notifikácia'); await afterAdmin('pay'); } catch (e) { busy(b, false); } });
+  document.querySelectorAll('[data-start]').forEach(i => i.onchange = () => { const t = document.querySelector('[data-to="' + i.dataset.start + '"]'); if (t && i.value) t.textContent = fmtD(addMonths(i.value, +i.dataset.m)); });
+  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const si = document.querySelector('[data-start="' + b.dataset.ok + '"]'); busy(b, true); try { await api('confirmPayment', { paymentId: b.dataset.ok, start: si ? si.value : undefined }); toast('Potvrdené ✓ Členovi prišla notifikácia'); await afterAdmin('pay'); } catch (e) { busy(b, false); } });
   document.querySelectorAll('[data-rej]').forEach(b => b.onclick = async () => { if (!await ask('Označiť platbu ako nenájdenú? Člen dostane notifikáciu.', 'Zamietnuť', true)) return; await api('rejectPayment', { paymentId: b.dataset.rej }); await afterAdmin('pay'); });
   $('#aadd').onclick = async e => { const b = e.currentTarget; busy(b, true); try { await api('addAccount', { amount: $('#aam').value, note: $('#ano').value, date: $('#adt').value }); toast('Pridané'); await afterAdmin('acc'); } catch (err) { busy(b, false); } };
   document.querySelectorAll('[data-dacc]').forEach(b => b.onclick = async () => { if (!await ask('Zmazať posledný pohyb na účte?', 'Zmazať', true)) return; await api('deleteAccount', { id: b.dataset.dacc }); await afterAdmin('acc'); });
@@ -1015,6 +1423,7 @@ function drawAdmin(openId) {
     try { await api('addHelp', { memberIds: ids, work: $('#hw').value, date: $('#hd').value, points: $('#hp').value }); toast('Body pridané ⭐'); await afterAdmin('help'); } catch (err) { busy(b, false); }
   };
   document.querySelectorAll('[data-dh]').forEach(b => b.onclick = async () => { if (!await ask('Zmazať tento záznam?', 'Zmazať', true)) return; await api('deleteHelp', { id: b.dataset.dh }); await afterAdmin('help'); });
+  document.querySelectorAll('[data-dcmp]').forEach(b => b.onclick = async () => { if (!await ask('Zmazať túto správu zo zoznamu?', 'Zmazať', true)) return; await api('deleteComplaint', { id: b.dataset.dcmp }); await afterAdmin('cmp'); });
   $('#bcs').onclick = async e => { const t = $('#bct').value.trim(); if (!t) return toast('Napíš správu'); if (!await ask('Poslať notifikáciu všetkým členom?', 'Odoslať')) return; await api('broadcast', { text: t }); $('#bct').value = ''; toast('Odoslané 📣'); };
   $('#tpush').onclick = async () => { const r = await api('testPush'); toast(r.sent === 'skipped' ? 'OneSignal nie je nastavený v tabuľke (Settings)' : 'Odoslané – mala by prísť notifikácia', 3500); };
   const q = window.qrcodegen(0, 'M'); q.addData(APP_URL + '?checkin=1'); q.make(); $('#gymqr').src = q.createDataURL(8, 4);
@@ -1064,6 +1473,7 @@ function openMemberEdit(m) {
     '<div><label>Účet</label><select id="ea"><option value="1"' + (m.active ? ' selected' : '') + '>Aktívny</option><option value="0"' + (!m.active ? ' selected' : '') + '>Neaktívny</option></select></div></div>' +
     '<button class="btn acc block" style="margin-top:12px" id="esave">Uložiť zmeny</button>' +
     '<h2>Pridať platbu (napr. hotovosť)</h2><div class="grid2"><select id="xp">' + S.st.plans.map(p => '<option value="' + esc(p.code) + '" data-pr="' + p.price + '">' + esc(p.label) + '</option>').join('') + '</select><input id="xa" inputmode="decimal" value="' + S.st.plans[0].price + '"></div>' +
+    '<label>Platné od</label><input type="date" id="xs" value="' + ((m.validUntil && m.validUntil >= S.st.today) ? m.validUntil : S.st.today) + '"><p class="sub small" style="margin:4px 2px 0">Ak členstvo ešte platí, nadviaže na jeho koniec; ak už neplatí, od dňa platby.</p>' +
     '<label class="row" style="color:var(--tx);font-size:14px;margin-top:10px"><input type="checkbox" id="xacc" checked style="width:auto;min-height:0"> pripočítať k stavu účtu</label>' +
     '<button class="btn block" style="margin-top:8px" id="xadd">Pridať platbu a predĺžiť</button>' +
     '<h2>Prístup</h2><button class="btn red block" id="rpin">Vygenerovať nový PIN</button>');
@@ -1077,7 +1487,7 @@ function openMemberEdit(m) {
   };
   sh.querySelector('#xadd').onclick = async e => {
     const b = e.currentTarget; busy(b, true);
-    try { await api('addPayment', { memberId: m.id, plan: xp.value, amount: $('#xa').value, toAccount: $('#xacc').checked }); closeSheet(); toast('Platba pridaná, členstvo predĺžené ✓'); await afterAdmin('mem'); if (S.tab === 'members') renderMembers(); }
+    try { await api('addPayment', { memberId: m.id, plan: xp.value, amount: $('#xa').value, toAccount: $('#xacc').checked, start: $('#xs').value }); closeSheet(); toast('Platba pridaná, členstvo predĺžené ✓'); await afterAdmin('mem'); if (S.tab === 'members') renderMembers(); }
     catch (err) { busy(b, false); }
   };
   sh.querySelector('#rpin').onclick = async () => {
@@ -1095,6 +1505,7 @@ setInterval(async () => {
   try { await refresh(); } catch (e) { return; }
   if ($('#ov')) return;
   if (S.tab === 'home') renderHome();
+  else if (S.tab === 'prs' && S.prs) renderPRs();
   else if (S.tab === 'members' && document.activeElement && document.activeElement.id !== 'mq') renderMembers();
 }, DEMO ? 5000 : 15000);
 setInterval(() => { if (S.st && S.tab === 'home' && !$('#ov') && document.visibilityState === 'visible') renderHome(); }, 30000);
