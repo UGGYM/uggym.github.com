@@ -146,6 +146,10 @@ details.sec>.body{padding:0 14px 14px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .poster{display:none}
+.lockc{display:flex;align-items:center;gap:12px;background:repeating-linear-gradient(135deg,#16191e,#16191e 10px,#1a1d23 10px,#1a1d23 20px);color:var(--mut);margin-top:10px}
+.lockc b{color:var(--tx);font-size:14px}
+.lockic{font-size:26px;width:40px;text-align:center;opacity:.8}
+.quick button.locked{opacity:.45}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .quick button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--tx);cursor:pointer}
 .quick button svg{width:24px;height:24px}
@@ -327,7 +331,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
              set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
              del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
-const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), push: { ready: false, on: false } };
+const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), wantJoin: /[?&]join/.test(location.search), push: { ready: false, on: false } };
 
 /* ---------- utils ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -389,6 +393,7 @@ async function api(action, data, quiet) {
   }
   if (!res.ok) {
     if (res.error === 'AUTH') { logout(true); throw new Error('AUTH'); }
+    if (res.error === 'INACTIVE') { logout('inactive'); throw new Error('AUTH'); }
     if (!quiet) toast(res.error || 'Chyba');
     throw new Error(res.error);
   }
@@ -426,7 +431,8 @@ function renderLogin(msg) {
     '<form id="lf"><label>Osobné číslo</label><input id="lid" inputmode="numeric" autocomplete="username" maxlength="6" placeholder="6 číslic" class="pin-in" style="letter-spacing:.2em">' +
     '<label>PIN</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••" class="pin-in">' +
     '<button class="btn acc block" style="margin-top:18px" id="lb">Prihlásiť sa</button></form>' + demoPick +
-    '<p class="sub center small" style="margin-top:20px">Číslo a PIN ti dá admin. PIN si potom zmeníš v sekcii Ja.</p></div>';
+    '<p class="sub center small" style="margin-top:20px">PIN si potom zmeníš v sekcii Ja.</p>' +
+    '<button class="btn ghost block" style="margin-top:6px" onclick="location.href=location.pathname+\'?join=1\'">🆕 Nový člen? Zaregistruj sa</button></div>';
   const dq = $('#dq'); if (dq) dq.onchange = () => { const v = dq.value.split('|'); $('#lid').value = v[0] || ''; $('#lpin').value = v[1] || ''; };
   $('#lf').onsubmit = async e => {
     e.preventDefault();
@@ -445,11 +451,19 @@ function logout(expired) {
   S.token = null; S.st = null; S.ad = null; S.all = null; LS.del('ug_token');
   try { if (window.OneSignalDeferred) OneSignalDeferred.push(os => os.logout()); } catch (e) {}
   closeSheet();
+  if (expired === 'inactive') return renderInactive();
   renderLogin(expired ? 'Prihlásenie vypršalo, prihlás sa znova.' : null);
+}
+function renderInactive() {
+  $('#nav').classList.add('hide');
+  $('#app').innerHTML = '<div class="login"><div class="memmodal"><div class="ic">🚫</div><h3 style="font-size:21px;margin:8px 0">Bol si odhlásený</h3>' +
+    '<p class="sub">Tvoj účet bol označený ako <b style="color:var(--tx)">neaktívny</b>. Kým ho admin znova neaktivuje, do appky sa neprihlásiš a nemáš právo prísť cvičiť.</p>' +
+    '<p class="sub">Ak máš pocit, že ti bolo členstvo zrušené neprávom, kontaktuj admina.</p><button class="btn ghost block" style="margin-top:14px" onclick="location.reload()">OK</button></div></div>';
 }
 
 /* ---------- BOOT ---------- */
 async function boot() {
+  if (S.wantJoin) { S.wantJoin = false; return renderJoin(); }
   if (!S.token) return renderLogin();
   $('#app').innerHTML = '<div class="spin-page">' + spin(true) + '</div>';
   try { await refresh(true); } catch (e) { if (e.message !== 'AUTH') $('#app').innerHTML = '<div class="wrap center" style="margin-top:30vh"><p>Nepodarilo sa načítať dáta.</p><button class="btn acc" onclick="location.reload()">Skúsiť znova</button></div>'; return; }
@@ -465,16 +479,104 @@ async function boot() {
       if (!S.st.myActive) openCheckin(); else toast('Už si prihlásený na tréning 💪');
     }
   };
-  if (S.st.rulesVer && S.st.rulesSeen !== S.st.rulesVer) openRules(true, () => membershipPopup(afterPopups));
-  else membershipPopup(afterPopups);
+  const chain = () => phonePopup(() => membershipPopup(afterPopups));
+  if (S.st.rulesVer && S.st.rulesSeen !== S.st.rulesVer) openRules(true, chain);
+  else chain();
+}
+
+/* ---------- REGISTRÁCIA NOVÉHO ČLENA ---------- */
+const INSTALL = {
+  ios: ['Otvor túto stránku v <b>Safari</b> (nie v inej appke či prehliadači).', 'Dole ťukni na ikonu <b>Zdieľať</b> (štvorček so šípkou nahor).', 'Posuň nižšie a vyber <b>Pridať na plochu</b> → <b>Pridať</b>.', 'Otvor appku <b>UG Gym</b> z plochy a prihlás sa svojím <b>číslom a PINom</b> zo screenshotu.', 'V sekcii <b>Ja → Notifikácie</b> ťukni na <b>Zapnúť notifikácie</b>.'],
+  android: ['Otvor túto stránku v prehliadači <b>Chrome</b>.', 'Vpravo hore ťukni na <b>⋮</b> → <b>Pridať na plochu</b> / <b>Inštalovať aplikáciu</b>.', 'Otvor appku <b>UG Gym</b> z plochy a prihlás sa svojím <b>číslom a PINom</b> zo screenshotu.', 'V sekcii <b>Ja → Notifikácie</b> ťukni na <b>Zapnúť notifikácie</b>.', 'Ak notifikácie neprichádzajú: Nastavenia → Aplikácie → Chrome → Batéria → <b>Bez obmedzení</b>.'],
+};
+function renderJoin(step, data) {
+  $('#nav').classList.add('hide');
+  const wrap = c => { $('#app').innerHTML = '<div class="login" style="justify-content:flex-start;padding-top:calc(28px + var(--safe-t))"><img class="logo" src="icon-192.png" alt="" onerror="this.style.display=\'none\'">' + c + '</div>'; };
+  if (!step) {
+    wrap('<h1 class="center">Vitaj v UG Gym 💪</h1><p class="sub center" style="margin:6px 0 18px">Zaregistruj sa ako nový člen. Prvý tréning máš <b style="color:var(--acc)">zdarma</b> 🎁</p>' +
+      (S.token ? '<div class="banner info"><div class="grow">Už si prihlásený v appke.</div><button class="btn sm acc" id="jgo">Do appky</button></div>' : '') +
+      '<form id="jf"><div class="grid2"><div><label>Meno</label><input id="jfn" autocomplete="given-name" required></div><div><label>Priezvisko</label><input id="jln" autocomplete="family-name" required></div></div>' +
+      '<label>Telefónne číslo (to, ktoré máš na WhatsAppe)</label><input id="jph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+421 9xx xxx xxx" required>' +
+      '<label>Kto ťa sem doviedol?</label><input id="jref" placeholder="meno člena, kamarát, Instagram…" required>' +
+      '<button class="btn acc block" style="margin-top:18px" id="jb">Zaregistrovať sa</button></form>' +
+      '<p class="sub center small" style="margin-top:18px">Už si člen? <button class="copy" id="jlog" style="font-size:13px">Prihlásiť sa</button></p>');
+    const g = $('#jgo'); if (g) g.onclick = () => { history.replaceState(null, '', location.pathname); boot(); };
+    $('#jlog').onclick = () => { history.replaceState(null, '', location.pathname); S.token ? boot() : renderLogin(); };
+    $('#jf').onsubmit = async e => {
+      e.preventDefault(); const b = $('#jb'); busy(b, true);
+      try {
+        const r = await api('register', { firstName: $('#jfn').value, lastName: $('#jln').value, phone: $('#jph').value, referrer: $('#jref').value });
+        if (r.exists) return renderJoin('exists', r);
+        S.token = r.token; LS.set('ug_token', r.token);
+        renderJoin('creds', r);
+      } catch (err) { busy(b, false); }
+    };
+    return;
+  }
+  if (step === 'exists') {
+    return wrap('<div class="memmodal"><div class="ic">👋</div><h3 style="font-size:21px;margin:8px 0">Účet už existuje</h3><p class="sub">Člen s týmto menom alebo telefónnym číslom už v appke je.<br>Napíš adminovi <b style="color:var(--tx)">' + esc(data.admin) + '</b>, pošle ti prihlasovacie údaje.</p>' +
+      '<button class="btn ghost block" style="margin-top:14px" onclick="location.href=location.pathname">Späť</button></div>');
+  }
+  if (step === 'creds') {
+    wrap('<div class="memmodal"><div class="ic">🎉</div><h3 style="font-size:21px;margin:6px 0">Registrácia hotová!</h3><p class="sub" style="margin:0 0 12px">Toto sú tvoje prihlasovacie údaje. <b style="color:var(--amb)">Urob si screenshot</b> – budeš ich potrebovať.</p></div>' +
+      '<div class="card" style="text-align:center;border-color:var(--acc)"><div class="sub">' + esc(data.name) + '</div><div class="grid2" style="margin-top:10px"><div><div class="sub small">Osobné číslo</div><div style="font-size:30px;font-weight:800" class="num">' + data.id + '</div></div><div><div class="sub small">PIN</div><div style="font-size:30px;font-weight:800;color:var(--acc)" class="num">' + data.pin + '</div></div></div>' +
+      '<div class="sub small" style="margin-top:8px">uggym.github.io</div></div>' +
+      '<p class="sub small center" style="margin:12px 0">📸 Screenshot: iPhone = bočné + hlasitosť hore · Android = zapnutie + hlasitosť dole</p>' +
+      '<button class="btn acc block" id="jnext">Mám screenshot → ďalej</button>');
+    $('#jnext').onclick = () => renderJoin('install', data);
+    return;
+  }
+  if (step === 'install') {
+    const os = data.os || (isIOS ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : '');
+    wrap('<h3 style="font-size:21px;text-align:center;margin:0 0 6px">📲 Stiahni si appku do telefónu</h3><p class="sub center" style="margin:0 0 14px">Appka sa nesťahuje z obchodu – pridáš si ju na plochu priamo z prehliadača.</p>' +
+      '<div class="seg" style="margin-bottom:14px"><button data-os="ios" class="' + (os === 'ios' ? 'on' : '') + '"> iPhone</button><button data-os="android" class="' + (os === 'android' ? 'on' : '') + '">🤖 Android</button></div>' +
+      (os ? '<div class="rules"><ol>' + INSTALL[os].map(x => '<li>' + x + '</li>').join('') + '</ol></div>' : '<p class="sub center">Vyber svoj telefón ☝️</p>') +
+      '<div class="banner info" style="margin-top:12px"><div style="font-size:20px">⏳</div><div class="grow">Kým admin tvoju registráciu neschváli, budeš mať v appke obmedzený prístup. Tréning si však začať môžeš hneď – <b>prvý je zdarma</b>.</div></div>' +
+      '<button class="btn acc block" style="margin-top:8px" id="jdone">Pokračovať do appky</button>');
+    document.querySelectorAll('[data-os]').forEach(b => b.onclick = () => renderJoin('install', Object.assign({}, data, { os: b.dataset.os })));
+    $('#jdone').onclick = () => { history.replaceState(null, '', location.pathname); boot(); };
+  }
+}
+
+/* ---------- OBMEDZENÝ REŽIM (čaká na schválenie) ---------- */
+const isPend = () => !!(S.st && S.st.pendingMe);
+function lockCard(text, extra) {
+  return '<div class="card lockc"><div class="lockic">🔒</div><div class="grow"><b>' + esc(text || 'Zobrazí sa po schválení žiadosti o registráciu') + '</b>' + (extra ? '<div class="sub small">' + extra + '</div>' : '') + '</div></div>';
+}
+function pendBanner() {
+  return isPend() ? '<div class="banner warn"><div style="font-size:20px">⏳</div><div class="grow"><b>Registrácia čaká na schválenie adminom.</b><br>Dovtedy máš obmedzený prístup – tréning si však začať môžeš.</div></div>' : '';
+}
+function lockedTab(title) {
+  $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>' + title + '</h1></div>' + pendBanner() + lockCard() + '</div>';
 }
 
 /* ---------- OKNO ČLENSTVA PO OTVORENÍ ---------- */
+function phonePopup(next) {
+  let later = false; try { later = sessionStorage.getItem('ug_phlater') === '1'; } catch (e) {}
+  if (S.st.me.phone || later || S.wantCheckin) return next();
+  const sh = sheet('<div class="memmodal"><div class="ic">📞</div><h3 style="font-size:21px;margin:8px 0">Doplň si telefónne číslo</h3><p class="sub" style="margin:0 0 6px">Zadaj číslo, ktoré máš na <b style="color:var(--tx)">WhatsAppe</b>, aby admin vedel, kto mu píše. Vidí ho len admin.</p>' +
+    '<input id="php" type="tel" inputmode="tel" placeholder="+421 9xx xxx xxx" style="margin:8px 0 12px"><button class="btn acc block" id="phok">Uložiť</button><button class="btn ghost block" style="margin-top:8px" id="phl">Neskôr</button></div>');
+  sh.parentNode.dataset.lock = '1';
+  sh.querySelector('#phl').onclick = () => { try { sessionStorage.setItem('ug_phlater', '1'); } catch (e) {} closeSheet(); next(); };
+  sh.querySelector('#phok').onclick = async e => {
+    const b = e.currentTarget, me = S.st.me; busy(b, true);
+    try { await api('updateProfile', { firstName: me.firstName || '', lastName: me.lastName || '', nickname: me.nickname || '', phone: sh.querySelector('#php').value }); S.st.me.phone = '1'; toast('Uložené ✓'); closeSheet(); next(); refresh(true).catch(() => {}); }
+    catch (err) { busy(b, false); }
+  };
+}
+
 function membershipPopup(next) {
   const me = S.st.me, exp = me.status === 'expired' || me.status === 'none', due = me.status === 'due';
   const key = 'ug_mpop_' + S.st.today + '_' + me.status;
   let shown = false; try { shown = sessionStorage.getItem(key) === '1' || (due && LS.get('ug_duepop') === S.st.today); } catch (e) {}
   if (S.st.pending || (!exp && !due) || shown || S.wantCheckin) { if (next) next(); return; }
+  if (S.st.freeAvailable) {
+    try { sessionStorage.setItem(key, '1'); } catch (e) {}
+    const fs = sheet('<button class="sheet-x" id="mx">✕</button><div class="memmodal"><div class="ic">🎁</div><h3 style="font-size:21px;margin:8px 0">Prvý tréning máš zdarma!</h3><p class="sub" style="margin:0 0 4px">Zatiaľ nemáš aktívne členstvo, ale prvý tréning ide na nás. 💪</p><p class="sub" style="margin:0 0 16px">Na ďalší si členstvo aktivuj v sekcii <b style="color:var(--tx)">Ja → Predĺžiť členstvo</b>.</p><button class="btn acc block" id="mok">Super, ide sa cvičiť</button></div>');
+    const done = () => { closeSheet(); if (next) next(); };
+    fs.querySelector('#mx').onclick = done; fs.querySelector('#mok').onclick = done;
+    return;
+  }
   try { sessionStorage.setItem(key, '1'); if (due) LS.set('ug_duepop', S.st.today); } catch (e) {}
   const sh = sheet('<button class="sheet-x" id="mx">✕</button><div class="memmodal"><div class="ic">' + (exp ? '❗' : '⏳') + '</div>' +
     (exp ? '<h3 style="font-size:21px;margin:8px 0">Tvoje členstvo vypršalo</h3><p class="sub" style="margin:0 0 4px">' + (me.validUntil ? 'Platnosť skončila <b style="color:var(--tx)">' + fmtD(me.validUntil) + '</b>.' : 'Zatiaľ nemáš aktívne členstvo.') + '</p><p class="sub" style="margin:0 0 16px">Pred ďalším tréningom si ho prosím obnov!</p>'
@@ -554,7 +656,7 @@ async function syncFeed(v, force) {
 
 function updateBadges() {
   const b = $('#navAdmin'); if (!b) return;
-  const n = (S.st && S.st.adminPending) || 0;
+  const n = ((S.st && S.st.adminPending) || 0) + ((S.st && S.st.adminRegs) || 0);
   let bd = b.querySelector('.badge');
   if (n) { if (!bd) { bd = document.createElement('span'); bd.className = 'badge'; b.appendChild(bd); } bd.textContent = n; }
   else if (bd) bd.remove();
@@ -584,6 +686,7 @@ function pushBanner() {
 function memberBanner() {
   const me = S.st.me, p = S.st.pending;
   if (p) return '<div class="banner info"><div style="font-size:20px">⏳</div><div class="grow">Platba <b>' + money(p.amount) + '</b> čaká na potvrdenie adminom.</div></div>';
+  if (S.st.freeAvailable) return '<div class="banner info"><div style="font-size:20px">🎁</div><div class="grow"><b>Nemáš aktívne členstvo, ale prvý tréning máš zdarma.</b></div></div>';
   if (me.status === 'expired' || me.status === 'none') return '<div class="banner err"><div style="font-size:20px">❗</div><div class="grow"><b>Členstvo nie je platné</b>' + (me.validUntil ? '<br>vypršalo ' + fmtD(me.validUntil) : '') + '</div><button class="btn sm acc" onclick="__renew()">Predĺžiť</button></div>';
   if (me.status === 'due') return '<div class="banner warn"><div style="font-size:20px">⏳</div><div class="grow">Členstvo ' + (me.daysLeft === 0 ? '<b>končí dnes</b>' : 'končí o <b>' + me.daysLeft + ' d</b> (' + fmtD(me.validUntil) + ')') + '</div><button class="btn sm acc" onclick="__renew()">Predĺžiť</button></div>';
   if (me.status === 'entries' && me.entries <= 2) return '<div class="banner warn"><div style="font-size:20px">🎟️</div><div class="grow">Ostávajú ti <b>' + me.entries + '</b> vstupy.</div><button class="btn sm acc" onclick="__renew()">Dokúpiť</button></div>';
@@ -603,20 +706,22 @@ function renderHome() {
       '<div style="font-size:26px;font-weight:800;margin-top:2px">do ' + fmtT(new Date(mine.end).getTime()) + '</div><div class="sub">ešte ~' + dur(left) + '</div></div>' +
       '<div style="font-size:40px">🏋️</div></div><div class="grid2" style="margin-top:12px"><button class="btn" id="ext">+30 min</button><button class="btn red" id="endb">Končím</button></div></div>';
   } else {
-    myCard = '<button class="big-cta" id="cib">💪 Prišiel som cvičiť<small>' + (active.length ? 'práve cvičí ' + active.length + ' ' + (active.length === 1 ? 'človek' : active.length < 5 ? 'ľudia' : 'ľudí') : 'zatiaľ tu nikto nie je – buď prvý') + '</small></button>';
+    myCard = '<button class="big-cta" id="cib">💪 Prišiel som cvičiť<small>' + (isPend() ? (S.st.othersActive ? 'práve cvičí ' + S.st.othersActive + ' ďalších' : 'tréning je pripravený') : active.length ? 'práve cvičí ' + active.length + ' ' + (active.length === 1 ? 'človek' : active.length < 5 ? 'ľudia' : 'ľudí') : 'zatiaľ tu nikto nie je – buď prvý') + '</small></button>';
   }
   $('#app').innerHTML = '<div class="wrap">' + demoBar() +
     '<div class="top"><div><h1>' + esc(st.club) + '</h1><div class="sub">' + new Date().toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }) + '</div></div>' +
     '<div onclick="__go(\'me\')" style="cursor:pointer">' + avHtml(me.key, me.name, 'on') + '</div></div>' +
-    pushBanner() + memberBanner() + myCard +
-    '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + active.length + '</span></h2>' +
-    timeline() + '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · kto skončil pred viac ako hodinou, zmizne</p>' +
-    '<button class="statbtn" id="tstat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Štatistiky návštevnosti</button>' +
+    pushBanner() + pendBanner() + memberBanner() + myCard +
+    '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + (active.length + (isPend() ? (S.st.othersActive || 0) : 0)) + '</span></h2>' +
+    timeline() + (isPend() ? lockCard('Ostatných členov uvidíš po schválení registrácie', S.st.othersActive ? 'Práve cvičí ďalších ' + S.st.othersActive + ' 🏋️' : '') :
+    '<p class="sub small center" style="margin-top:8px">Červená čiara = teraz · kto skončil pred viac ako hodinou, zmizne</p>' +
+    '<button class="statbtn" id="tstat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Štatistiky návštevnosti</button>') +
     feedHtml() +
-    '<div class="quick"><button id="hcmp" class="q-warn">' + IC_ALERT + '<span>Anonymná správa</span></button><button id="hrules" class="q-help">' + IC_HELP + '<span>Pravidlá gymu</span></button><button id="hwa" class="q-wa">' + IC_WA + '<span>WhatsApp</span></button></div></div>';
+    '<div class="quick"><button id="hcmp" class="q-warn' + (isPend() ? ' locked' : '') + '">' + IC_ALERT + '<span>' + (isPend() ? '🔒 ' : '') + 'Anonymná správa</span></button><button id="hrules" class="q-help">' + IC_HELP + '<span>Pravidlá gymu</span></button><button id="hwa" class="q-wa' + (isPend() ? ' locked' : '') + '">' + IC_WA + '<span>' + (isPend() ? '🔒 ' : '') + 'WhatsApp</span></button></div></div>';
   const cib = $('#cib'); if (cib) cib.onclick = openCheckin;
-  $('#tstat').onclick = openTraffic;
-  $('#hcmp').onclick = openComplaint; $('#hwa').onclick = openWhatsApp; $('#hrules').onclick = () => openRules(false);
+  const ts = $('#tstat'); if (ts) ts.onclick = openTraffic;
+  const lockedToast = () => toast('🔒 Dostupné po schválení registrácie');
+  $('#hcmp').onclick = isPend() ? lockedToast : openComplaint; $('#hwa').onclick = isPend() ? lockedToast : openWhatsApp; $('#hrules').onclick = () => openRules(false);
   const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
   const endb = $('#endb'); if (endb) endb.onclick = async () => { busy(endb, true); try { await api('endSession'); await refresh(); S.all = null; toast('Dobrá práca! 💪'); renderHome(); } catch (e) { busy(endb, false); } };
   bindFeed();
@@ -651,6 +756,7 @@ function timeline() {
     if (Math.abs(p - pct(now)) > 0.09) head += '<span style="left:' + (p * 100) + '%">' + fmtT(t) + '</span>';
     grid += '<div class="tl-grid" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + p + ')"></div>';
   }
+  if (!rows.length && isPend()) return '';
   if (!rows.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
   const body = rows.map(r => {
     const m = memberByKey(r.key);
@@ -697,6 +803,7 @@ function pollHtml(p) {
 function feedHtml() {
   const isA = S.st.me.role === 'admin';
   const head = '<h2 style="justify-content:space-between"><span>📰 Feed</span>' + (isA ? '<button class="btn sm acc" id="newpost" style="text-transform:none;letter-spacing:0">+ Nová správa</button>' : '') + '</h2>';
+  if (isPend()) return '<h2>📰 Feed</h2>' + lockCard();
   if (!S.feed) return head + spinBlock();
   if (!S.feed.length) return head + '<div class="card center sub">Zatiaľ žiadne správy.</div>';
   const sorted = S.feed.filter(p => p.pinned).concat(S.feed.filter(p => !p.pinned));
@@ -884,6 +991,7 @@ function prRow(e, unit, mineKey) {
 }
 
 async function renderPRs() {
+  if (isPend()) return lockedTab('PRs');
   const isA = S.st.me.role === 'admin';
   if (!S.prs) {
     $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>PRs</h1></div>' + spinBlock() + '</div>';
@@ -1057,7 +1165,7 @@ function openCheckin() {
   const d = S.st.durations, now = Date.now();
   const opt = (lv, ic, name, min) => '<button class="lvl" data-lv="' + lv + '"><div class="ic">' + ic + '</div><div class="grow"><b>' + name + '</b><span class="sub">~' + dur(min) + ' · do ' + fmtT(now + min * 60000) + '</span></div></button>';
   const me = S.st.me, exp = me.status === 'expired' || me.status === 'none';
-  const warn = S.st.pending ? '' : exp ? '<div class="banner err"><div style="font-size:20px">❗</div><div class="grow"><b>Tvoje členstvo vypršalo' + (me.validUntil ? ' ' + fmtD(me.validUntil) : '') + '.</b><br>Pred ďalším tréningom si ho prosím obnov.</div><button class="btn sm acc" onclick="__renew()">Obnoviť</button></div>'
+  const warn = S.st.pending ? '' : S.st.freeAvailable ? '<div class="banner info"><div style="font-size:20px">🎁</div><div class="grow"><b>Prvý tréning máš zdarma!</b><br>Na ďalší si aktivuj členstvo.</div></div>' : exp ? '<div class="banner err"><div style="font-size:20px">❗</div><div class="grow"><b>Tvoje členstvo vypršalo' + (me.validUntil ? ' ' + fmtD(me.validUntil) : '') + '.</b><br>Pred ďalším tréningom si ho prosím obnov.</div><button class="btn sm acc" onclick="__renew()">Obnoviť</button></div>'
     : me.status === 'due' ? '<div class="banner warn"><div style="font-size:20px">⏳</div><div class="grow">Tvoje členstvo onedlho vyprší (' + fmtD(me.validUntil) + '). Než ti skončí, môžeš si ho predĺžiť.</div><button class="btn sm acc" onclick="__renew()">Predĺžiť</button></div>' : '';
   const sh = sheet('<h3 style="font-size:20px">Ako dlho ideš cvičiť?</h3><p class="sub" style="margin:0 0 14px">Ostatní dostanú notifikáciu, že si prišiel. 5 minút pred koncom ti pripomenieme, aby si si prípadne predĺžil.</p>' + warn +
     opt('short', '⚡', 'Krátko', d.short) + opt('medium', '🔥', 'Stredne', d.medium) + opt('long', '🦍', 'Dlhšie', d.long) +
@@ -1067,7 +1175,7 @@ function openCheckin() {
     try {
       const r = await api('checkin', { level: b.dataset.lv });
       closeSheet(); await refresh(); S.all = null;
-      toast(r.already ? 'Už si prihlásený na tréning' : (r.warn ? '⚠️ ' + r.warn : 'Prihlásený! Ostatní dostali notifikáciu 💪'), r.warn ? 4500 : 2600);
+      toast(r.already ? 'Už si prihlásený na tréning' : (r.warn ? (r.warn.indexOf('🎁') === 0 ? '' : '⚠️ ') + r.warn : 'Prihlásený! Ostatní dostali notifikáciu 💪'), r.warn ? 4500 : 2600);
       if (S.tab === 'home') renderHome(); else go('home');
     } catch (e) { sh.querySelectorAll('[data-lv]').forEach(x => x.disabled = false); }
   });
@@ -1075,6 +1183,7 @@ function openCheckin() {
 
 /* ---------- MEMBERS ---------- */
 function renderMembers() {
+  if (isPend()) return lockedTab('Členstvá');
   const st = S.st, isA = st.me.role === 'admin';
   const ms = st.members.slice();
   const cnt = k => ms.filter(m => m.status === k).length;
@@ -1147,8 +1256,9 @@ function renderMe() {
       : '<button class="btn acc block" style="margin-top:12px" onclick="__renew()">Predĺžiť členstvo</button>') + '</div>' +
     '<h2>Moje štatistiky</h2><div id="stats">' + spinBlock() + '</div>' +
     '<h2>Nastavenia</h2>' +
-    '<details class="sec"><summary>👤 Meno a prezývka</summary><div class="body"><div class="grid2"><div><label>Meno</label><input id="pf" value="' + esc(me.firstName) + '"></div><div><label>Priezvisko</label><input id="pl" value="' + esc(me.lastName) + '"></div></div>' +
-    '<label>Prezývka (nepovinné – zobrazuje sa ostatným)</label><input id="pn" value="' + esc(me.nickname) + '"><button class="btn acc block" style="margin-top:12px" id="psave">Uložiť</button></div></details>' +
+    '<details class="sec"><summary>👤 Meno, prezývka a telefón</summary><div class="body"><div class="grid2"><div><label>Meno</label><input id="pf" value="' + esc(me.firstName) + '"></div><div><label>Priezvisko</label><input id="pl" value="' + esc(me.lastName) + '"></div></div>' +
+    '<label>Prezývka (nepovinné – zobrazuje sa ostatným)</label><input id="pn" value="' + esc(me.nickname) + '">' +
+    '<label>Telefón (ten, ktorý máš na WhatsAppe – vidí ho len admin)</label><input id="pph" type="tel" inputmode="tel" placeholder="+421 9xx xxx xxx" value="' + esc(me.phone || '') + '"><button class="btn acc block" style="margin-top:12px" id="psave">Uložiť</button></div></details>' +
     '<details class="sec"><summary>🔑 Zmeniť PIN</summary><div class="body"><label>Súčasný PIN</label><input id="op" type="password" inputmode="numeric" maxlength="4" class="pin-in"><label>Nový PIN</label><input id="np" type="password" inputmode="numeric" maxlength="4" class="pin-in"><label>Nový PIN znova</label><input id="np2" type="password" inputmode="numeric" maxlength="4" class="pin-in"><button class="btn acc block" style="margin-top:12px" id="pinb">Zmeniť PIN</button></div></details>' +
     '<details class="sec"><summary>🔔 Notifikácie</summary><div class="body" id="pushbox">' + pushBox() + '</div></details>' +
     '<details class="sec"><summary>🧾 Moje platby</summary><div class="body list">' + (st.myPayments.map(p => '<div class="it"><div class="grow"><div style="font-weight:650">' + esc(p.plan) + ' · ' + money(p.amount) + '</div><div class="sub small">' + fmtD(p.paidDate) + (p.validUntil ? ' → do ' + fmtD(p.validUntil) : '') + '</div></div>' + payChip(p.status) + '</div>').join('') || '<p class="sub">Zatiaľ žiadne</p>') + '</div></details>' +
@@ -1156,7 +1266,7 @@ function renderMe() {
     '<p class="sub small center" style="margin-top:14px">Tvoje osobné číslo <b>' + me.id + '</b> je zároveň variabilný symbol pri platbe.</p></div>';
   $('#lo').onclick = async () => { if (await ask('Naozaj sa odhlásiť?', 'Odhlásiť')) logout(); };
   const cp = $('#cpend'); if (cp) cp.onclick = async () => { if (!await ask('Zrušiť čakajúcu platbu?', 'Zrušiť platbu', true)) return; await api('cancelPending'); await refresh(); renderMe(); };
-  $('#psave').onclick = async e => { const b = e.currentTarget; busy(b, true); try { await api('updateProfile', { firstName: $('#pf').value, lastName: $('#pl').value, nickname: $('#pn').value }); await refresh(); toast('Uložené'); renderMe(); } catch (err) { busy(b, false); } };
+  $('#psave').onclick = async e => { const b = e.currentTarget; busy(b, true); try { await api('updateProfile', { firstName: $('#pf').value, lastName: $('#pl').value, nickname: $('#pn').value, phone: $('#pph').value }); await refresh(); toast('Uložené'); renderMe(); } catch (err) { busy(b, false); } };
   $('#pinb').onclick = async e => {
     const o = $('#op').value, n = $('#np').value, n2 = $('#np2').value;
     if (!/^\d{4}$/.test(n)) return toast('Nový PIN musí mať 4 číslice'); if (n !== n2) return toast('Nové PINy sa nezhodujú');
@@ -1183,14 +1293,14 @@ function statsHtml(x) {
     '<div class="stat"><b>' + x.total + '×</b><span>celkovo · ' + hours(x.totalMin) + '</span></div>' +
     '<div class="stat"><b>⭐ ' + me.help + '</b><span>body za pomoc</span></div></div>' +
     (x.total ? '<p class="sub small" style="margin:8px 2px 0">Priemerný tréning: ' + dur(x.avg) + (x.trainedToday ? ' · dnes už odcvičené ✓' : '') + '</p>' : '') +
-    '<h2>Najvernejší gym bros</h2><div class="card">' + (x.top.length ? x.top.map((b, i) => {
+    (isPend() ? '<h2>Najvernejší gym bros</h2>' + lockCard() + '<h2>Najaktívnejší za 30 dní</h2>' + lockCard() : '<h2>Najvernejší gym bros</h2><div class="card">' + (x.top.length ? x.top.map((b, i) => {
       const m = memberByKey(b.key);
       return '<div class="bro"><div style="width:22px;font-size:18px">' + ['🥇', '🥈', '🥉'][i] + '</div>' + avHtml(b.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) + '</div><div class="bar" style="width:' + Math.max(8, b.min / maxB * 100) + '%"></div></div><div class="sub small num" style="text-align:right">' + hours(b.min) + '<br>' + b.n + '× spolu</div></div>';
     }).join('') : '<p class="sub" style="margin:0">Zatiaľ si necvičil s nikým. Spoločný čas v gyme sa začne počítať od prvého check-inu.</p>') + '</div>' +
     '<h2>Najaktívnejší za 30 dní</h2><div class="card list" style="padding-top:2px;padding-bottom:2px">' + (x.leaders.length ? x.leaders.map((l, i) => {
       const m = memberByKey(l.key);
       return '<div class="it"><div style="width:22px" class="mut num">' + (i + 1) + '.</div><div class="grow" style="font-weight:' + (l.key === S.all.me ? 800 : 600) + '">' + esc(m.name) + (l.key === S.all.me ? ' (ty)' : '') + '</div><div class="sub num">' + l.n + '× · ' + hours(l.min) + '</div></div>';
-    }).join('') : '<p class="sub">Zatiaľ žiadne tréningy.</p>') + '</div>';
+    }).join('') : '<p class="sub">Zatiaľ žiadne tréningy.</p>') + '</div>');
 }
 
 /* ---------- RENEW / PAYMENT ---------- */
@@ -1368,6 +1478,14 @@ function drawAdmin(openId) {
   $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>Admin</h1><span class="sub">' + activeMembers.length + ' aktívnych členov</span></div>' +
     '<div class="grid2" style="margin-bottom:12px"><div class="stat"><b>' + money(ad.balance) + '</b><span>stav účtu</span></div><div class="stat"><b style="color:' + (pend.length ? 'var(--amb)' : 'inherit') + '">' + pend.length + '</b><span>platby na potvrdenie</span></div></div>' +
 
+    (function () {
+      const regs = ad.members.filter(m => m.mstatus === 'pending' && m.active);
+      return sec('reg', '🆕 Nové registrácie' + (regs.length ? ' <span class="badge">' + regs.length + '</span>' : ''), regs.length ? regs.map(m =>
+        '<div class="card" style="background:var(--card2)"><b>' + esc((m.firstName + ' ' + m.lastName).trim() || m.name) + '</b><div class="sub small">📞 ' + esc(m.phone) + ' · priviedol: ' + esc(m.referrer || '–') + '</div>' +
+        '<div class="sub small">registrovaný ' + fmtD(m.createdAt) + ' · č. ' + m.id + ' · ' + (m.freeUsed ? 'prvý tréning využil ' + fmtD(m.freeUsed) : 'zatiaľ necvičil') + '</div>' +
+        '<div class="grid2" style="margin-top:10px"><button class="btn red sm" data-rrej="' + m.id + '">Zamietnuť</button><button class="btn acc sm" data-rok="' + m.id + '">✓ Prijať</button></div></div>').join('') +
+        '<p class="sub small">Kým registráciu neschváliš, člen vidí len seba a môže si začať tréning (prvý zdarma).</p>' : '<p class="sub" style="margin:0">Žiadne nové žiadosti.</p>', regs.length > 0);
+    })() +
     sec('pay', '💶 Platby na potvrdenie' + (pend.length ? ' <span class="badge">' + pend.length + '</span>' : ''), pend.length ? pend.map(p =>
       '<div class="card" style="background:var(--card2)"><div class="row between"><div><b>' + esc(p.name) + '</b><div class="sub small">' + esc(p.plan) + ' · ' + fmtD(p.paidDate) + ' · VS ' + esc(p.memberId) + '</div></div><b style="font-size:18px">' + money(p.amount) + '</b></div>' +
       (p.months ? '<div class="grid2" style="margin-top:8px;align-items:end"><div><label style="margin-top:0">Platné od</label><input type="date" data-start="' + p.id + '" data-m="' + p.months + '" value="' + esc(p.suggestStart) + '"></div><div class="sub small" style="padding-bottom:12px">do <b style="color:var(--tx)" data-to="' + p.id + '">' + fmtD(addMonths(p.suggestStart, p.months)) + '</b></div></div>' +
@@ -1384,7 +1502,7 @@ function drawAdmin(openId) {
 
     sec('mem', '👥 Členovia a prístupy', '<button class="btn acc block" id="newm">+ Nový člen</button><p class="sub small">Vygeneruje sa osobné číslo a PIN, ktoré pošleš členovi.</p>' +
       '<div class="list">' + ad.members.slice().sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name, 'sk')).map(m =>
-        '<div class="it tap" data-mid="' + m.id + '" style="' + (m.active ? '' : 'opacity:.5') + '">' + avHtml(m.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) + (m.role === 'admin' ? ' <span class="chip st-entries">admin</span>' : '') + (m.active ? '' : ' <span class="chip st-none">neaktívny</span>') + '</div><div class="sub small num">č. ' + m.id + '</div></div>' + chip(m) + '</div>').join('') + '</div>') +
+        '<div class="it tap" data-mid="' + m.id + '" style="' + (m.active ? '' : 'opacity:.5') + '">' + avHtml(m.key, m.name, 'sm') + '<div class="grow"><div style="font-weight:650">' + esc(m.name) + (m.role === 'admin' ? ' <span class="chip st-entries">admin</span>' : '') + (m.active ? '' : ' <span class="chip st-none">neaktívny</span>') + (m.mstatus === 'pending' && m.active ? ' <span class="chip st-due">čaká</span>' : '') + '</div><div class="sub small num">č. ' + m.id + (m.phone ? ' · 📞 ' + esc(m.phone) : ' · <span style="color:var(--amb)">bez tel.</span>') + '</div></div>' + chip(m) + '</div>').join('') + '</div>') +
 
     sec('help', '⭐ Body za pomoc (sanitačný deň)', '<label>Kto pomáhal</label><div class="pick" id="hpick">' + activeMembers.slice().sort((a, b) => a.name.localeCompare(b.name, 'sk')).map(m => '<button data-h="' + m.id + '">' + esc(m.name) + '</button>').join('') + '</div>' +
       '<label>Čo sa robilo</label><input id="hw" placeholder="napr. vysávanie, montáž hrazdy" list="hwl"><datalist id="hwl">' + Array.from(new Set(ad.help.map(h => h.work))).slice(0, 30).map(w => '<option value="' + esc(w) + '">').join('') + '</datalist>' +
@@ -1403,11 +1521,13 @@ function drawAdmin(openId) {
       ((ad.complaints || []).map(c => '<div class="it"><div class="grow"><div>' + esc(c.text) + '</div><div class="sub small">' + fmtDT(c.createdAt) + ' · od: <b>' + esc(c.name) + '</b></div></div><button class="copy" data-dcmp="' + c.id + '">✕</button></div>').join('') || '<p class="sub">Zatiaľ žiadne.</p>') + '</div>') +
     sec('bc', '📣 Notifikácia všetkým', '<textarea id="bct" rows="3" placeholder="napr. V sobotu o 10:00 sanitačný deň, príďte pomôcť!"></textarea><div class="grid2" style="margin-top:10px"><button class="btn" id="tpush">Test (len mne)</button><button class="btn acc" id="bcs">Odoslať všetkým</button></div>') +
 
-    sec('qr', '🔳 QR kód do gymu', '<p class="sub" style="margin-top:0">Vytlač a nalep pri vchod. Po naskenovaní sa hneď otvorí výber dĺžky tréningu.</p><div class="qrbox"><img id="gymqr" alt=""></div><p class="sub small center" style="word-break:break-all">' + esc(APP_URL + '?checkin=1') + '</p><button class="btn acc block" id="prq">🖨️ Vytlačiť plagát</button>') +
+    sec('qr', '🔳 QR kód do gymu – registrácia', '<p class="sub" style="margin-top:0">Vytlač a nalep pri vchod. Nový člen ho naskenuje, vyplní meno, telefón a kto ho priviedol – a hneď dostane prihlasovacie údaje. Tebe príde notifikácia na schválenie.</p><div class="qrbox"><img id="gymqr" alt=""></div><p class="sub small center" style="word-break:break-all">' + esc(APP_URL + '?join=1') + '</p><button class="btn acc block" id="prq">🖨️ Vytlačiť plagát</button>') +
     '</div>';
 
   if (opened) { const d = document.getElementById(opened); if (d) d.open = true; }
   // bindings
+  document.querySelectorAll('[data-rok]').forEach(b => b.onclick = async () => { busy(b, true); try { await api('approveMember', { memberId: b.dataset.rok }); toast('Prijatý ✓ Členovi prišla notifikácia'); await afterAdmin('reg'); } catch (e) { busy(b, false); } });
+  document.querySelectorAll('[data-rrej]').forEach(b => b.onclick = async () => { if (!await ask('Zamietnuť registráciu? Účet sa označí ako neaktívny a člen bude odhlásený.', 'Zamietnuť', true)) return; await api('rejectMember', { memberId: b.dataset.rrej }); toast('Zamietnuté'); await afterAdmin('reg'); });
   document.querySelectorAll('[data-start]').forEach(i => i.onchange = () => { const t = document.querySelector('[data-to="' + i.dataset.start + '"]'); if (t && i.value) t.textContent = fmtD(addMonths(i.value, +i.dataset.m)); });
   document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const si = document.querySelector('[data-start="' + b.dataset.ok + '"]'); busy(b, true); try { await api('confirmPayment', { paymentId: b.dataset.ok, start: si ? si.value : undefined }); toast('Potvrdené ✓ Členovi prišla notifikácia'); await afterAdmin('pay'); } catch (e) { busy(b, false); } });
   document.querySelectorAll('[data-rej]').forEach(b => b.onclick = async () => { if (!await ask('Označiť platbu ako nenájdenú? Člen dostane notifikáciu.', 'Zamietnuť', true)) return; await api('rejectPayment', { paymentId: b.dataset.rej }); await afterAdmin('pay'); });
@@ -1426,9 +1546,9 @@ function drawAdmin(openId) {
   document.querySelectorAll('[data-dcmp]').forEach(b => b.onclick = async () => { if (!await ask('Zmazať túto správu zo zoznamu?', 'Zmazať', true)) return; await api('deleteComplaint', { id: b.dataset.dcmp }); await afterAdmin('cmp'); });
   $('#bcs').onclick = async e => { const t = $('#bct').value.trim(); if (!t) return toast('Napíš správu'); if (!await ask('Poslať notifikáciu všetkým členom?', 'Odoslať')) return; await api('broadcast', { text: t }); $('#bct').value = ''; toast('Odoslané 📣'); };
   $('#tpush').onclick = async () => { const r = await api('testPush'); toast(r.sent === 'skipped' ? 'OneSignal nie je nastavený v tabuľke (Settings)' : 'Odoslané – mala by prísť notifikácia', 3500); };
-  const q = window.qrcodegen(0, 'M'); q.addData(APP_URL + '?checkin=1'); q.make(); $('#gymqr').src = q.createDataURL(8, 4);
+  const q = window.qrcodegen(0, 'M'); q.addData(APP_URL + '?join=1'); q.make(); $('#gymqr').src = q.createDataURL(8, 4);
   $('#prq').onclick = () => {
-    $('#poster').innerHTML = '<div style="font:800 54px system-ui;margin-top:30px">' + esc(S.st.club) + '</div><div style="font:600 28px system-ui;margin:10px 0 30px">Naskenuj a prihlás sa na tréning 💪</div><img src="' + q.createDataURL(14, 2) + '" style="width:70%;max-width:520px;image-rendering:pixelated"><div style="font:500 18px system-ui;margin-top:24px;color:#555">' + esc(APP_URL) + '</div>';
+    $('#poster').innerHTML = '<div style="font:800 54px system-ui;margin-top:30px">' + esc(S.st.club) + '</div><div style="font:600 30px system-ui;margin:10px 0 8px">Nový člen? 👋</div><div style="font:500 22px system-ui;margin:0 0 26px">Naskenuj kód a zaregistruj sa. Prvý tréning máš zdarma 🎁</div><img src="' + q.createDataURL(14, 2) + '" style="width:70%;max-width:520px;image-rendering:pixelated"><div style="font:500 18px system-ui;margin-top:24px;color:#555">' + esc(APP_URL) + '</div>';
     setTimeout(() => window.print(), 100);
   };
 }
@@ -1467,7 +1587,7 @@ function openMemberEdit(m) {
   if (!m) return;
   const sh = sheet('<div class="row between"><h3 style="font-size:20px;margin:0">' + esc(m.name) + '</h3>' + chip(m) + '</div><div class="sub small num">č. ' + m.id + ' · ⭐ ' + m.help + ' · člen od ' + fmtD(m.createdAt) + '</div>' +
     '<div class="grid2"><div><label>Meno</label><input id="ef" value="' + esc(m.firstName) + '"></div><div><label>Priezvisko</label><input id="el" value="' + esc(m.lastName) + '"></div></div>' +
-    '<label>Prezývka</label><input id="en" value="' + esc(m.nickname) + '">' +
+    '<div class="grid2"><div><label>Prezývka</label><input id="en" value="' + esc(m.nickname) + '"></div><div><label>Telefón (WhatsApp)</label><input id="eph" type="tel" value="' + esc(m.phone || '') + '"></div></div>' +
     '<div class="grid2"><div><label>Platné do</label><input id="ev" type="date" value="' + esc(m.validUntil) + '"></div><div><label>Zostáva vstupov</label><input id="ee" inputmode="numeric" value="' + m.entries + '"></div></div>' +
     '<div class="grid2"><div><label>Rola</label><select id="er"><option value="member"' + (m.role !== 'admin' ? ' selected' : '') + '>Člen</option><option value="admin"' + (m.role === 'admin' ? ' selected' : '') + '>Admin</option></select></div>' +
     '<div><label>Účet</label><select id="ea"><option value="1"' + (m.active ? ' selected' : '') + '>Aktívny</option><option value="0"' + (!m.active ? ' selected' : '') + '>Neaktívny</option></select></div></div>' +
@@ -1481,7 +1601,7 @@ function openMemberEdit(m) {
   sh.querySelector('#esave').onclick = async e => {
     const b = e.currentTarget; busy(b, true);
     try {
-      await api('updateMember', { memberId: m.id, fields: { firstName: $('#ef').value, lastName: $('#el').value, nickname: $('#en').value, validUntil: $('#ev').value, entriesLeft: $('#ee').value, role: $('#er').value, active: $('#ea').value === '1' } });
+      await api('updateMember', { memberId: m.id, fields: { firstName: $('#ef').value, lastName: $('#el').value, nickname: $('#en').value, phone: $('#eph').value, validUntil: $('#ev').value, entriesLeft: $('#ee').value, role: $('#er').value, active: $('#ea').value === '1' } });
       closeSheet(); toast('Uložené'); await afterAdmin('mem'); if (S.tab === 'members') renderMembers();
     } catch (err) { busy(b, false); }
   };
