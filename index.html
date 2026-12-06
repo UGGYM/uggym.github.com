@@ -27,8 +27,17 @@ window.APP_CONFIG = {
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
 body{min-height:100vh;padding-bottom:calc(76px + var(--safe-b));position:relative;background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 120% 50% at 50% -10%,rgba(255,20,20,.16),transparent 60%),url(stars.png) 0 0/480px 480px repeat;opacity:1}
-body:has(.login)::before{background:radial-gradient(ellipse 120% 50% at 50% -10%,rgba(255,20,20,.16),transparent 60%),url(stars.png) 0 0/360px 360px repeat;-webkit-mask-image:radial-gradient(ellipse 62% 50% at 50% 50%,transparent 55%,#000 85%);mask-image:radial-gradient(ellipse 62% 50% at 50% 50%,transparent 55%,#000 85%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 120% 50% at 50% -10%,rgba(255,20,20,.16),transparent 60%)}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;left:0;right:0;top:0;background:url(stars.png) 0 0/480px 480px repeat;will-change:transform;backface-visibility:hidden}
+#fx .f1{height:calc(100% + 480px);animation:fxrise 150s linear infinite}
+#fx .f2{height:calc(100% + 330px);background-size:330px 330px;background-position:140px 90px;opacity:.6;animation:fxrise2 70s linear infinite,fxflick 7s ease-in-out infinite alternate}
+@keyframes fxrise{to{transform:translate3d(0,-480px,0)}}
+@keyframes fxrise2{to{transform:translate3d(0,-330px,0)}}
+@keyframes fxflick{0%{opacity:.35}50%{opacity:.7}100%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#fx i{animation:none!important}}
+body.printing #fx{display:none}
+body:has(.login) #fx{-webkit-mask-image:radial-gradient(ellipse 62% 50% at 50% 50%,transparent 55%,#000 85%);mask-image:radial-gradient(ellipse 62% 50% at 50% 50%,transparent 55%,#000 85%)}
 .brand{height:50px;display:block;filter:drop-shadow(0 0 10px rgba(255,30,30,.25))}
 .brandlogo{width:min(300px,82%);display:block;margin:0 auto 18px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -108,7 +117,7 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px)}
 .tl-now::before{content:attr(data-t);position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px}
 .tl-empty{padding:22px 6px;text-align:center;color:var(--mut)}
 /* sheet */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
 .sheet{background:var(--card);border:1px solid var(--line);border-bottom:0;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + var(--safe-b));animation:up .2s ease-out}
 .sheet .grab{width:40px;height:5px;background:var(--line);border-radius:3px;margin:4px auto 12px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
@@ -125,7 +134,7 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px)}
 .kv:last-child{border-bottom:0}
 .kv .v{font-weight:650;text-align:right;word-break:break-all}
 .copy{background:none;border:0;color:var(--acc);font-size:12px;font-weight:700;cursor:pointer;padding:4px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-b));background:#f2f4f7;color:#111;padding:11px 16px;border-radius:12px;font-weight:600;z-index:80;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;animation:fd .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-b));background:#f2f4f7;color:#111;padding:11px 16px;border-radius:12px;font-weight:600;z-index:120;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;animation:fd .2s}
 .push-sim{position:fixed;top:calc(10px + var(--safe-t));left:50%;transform:translateX(-50%);width:min(94vw,420px);background:rgba(40,44,52,.97);border:1px solid #3a404a;border-radius:16px;padding:10px 12px;z-index:90;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:up .25s}
 .push-sim img{width:34px;height:34px;border-radius:8px}
 .push-sim b{font-size:13px}.push-sim div{font-size:13.5px}
@@ -152,6 +161,125 @@ details.sec>.body{padding:0 14px 14px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .poster{display:none}
+.statrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.statrow .statbtn{margin:0}
+.tl-grp{cursor:pointer}
+.tl-grp .tl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-cal{font-size:12px;margin-right:2px}
+.tl-bar.grp-plan{background:repeating-linear-gradient(135deg,#4a4b52,#4a4b52 6px,#43444b 6px,#43444b 12px);color:#e6e6ea;box-shadow:none}
+.tl-bar.grp-act{background:linear-gradient(90deg,#ff2424,#d0000f);box-shadow:0 0 10px rgba(255,36,36,.4)}
+.bkdots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.bkdot{width:9px;height:9px;border-radius:50%;background:#5a5b62;display:inline-block}
+.bkdot.on{background:#ff2424;box-shadow:0 0 5px 1px rgba(255,36,36,.6)}
+.bkdots .bkdot.on:first-child{box-shadow:0 0 9px 2px rgba(255,36,36,.9)}
+.bkban{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:#fff;cursor:pointer;margin:0 0 12px;padding:13px 15px;border-radius:16px;border:1px solid #4a4b52;background:#25262b}
+.bkban.act{border-color:#ff2424;box-shadow:0 0 14px rgba(255,36,36,.25)}
+.bkban-t{font-weight:800;font-size:15px}
+.fpage{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse 120% 40% at 50% 0%,rgba(255,20,20,.14),transparent 60%),url(stars.png) 0 0/480px repeat,#18191d;color:#fff}
+.bkdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.bkdays button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.bkdays button small{font-size:10.5px;color:var(--mut);font-weight:600}
+.bkdays button.on{border-color:#ff2424;background:rgba(255,36,36,.12);color:#fff}
+.bkax{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;scrollbar-width:thin}
+.bkax-in{position:relative;padding:28px 15px 10px}
+.bkax-h{position:relative;height:0}
+.bkax-h span{position:absolute;top:-20px;transform:translateX(-50%);font-size:10.5px;color:var(--mut)}
+.bkax-b{position:relative;min-height:46px}
+.bkax-b>i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.06)}
+.bkax-now{position:absolute;top:-6px;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6);z-index:3}
+.bkrow{position:relative;height:34px;margin:5px 0}
+.bkrow.empty{height:auto;padding:12px 0;color:var(--mut);font-size:13px;position:sticky;left:0;width:300px}
+.bkr{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:11.5px;font-weight:700;overflow:hidden;white-space:nowrap;cursor:pointer;z-index:2}
+.bkr.plan{background:repeating-linear-gradient(135deg,#4a4b52,#4a4b52 6px,#43444b 6px,#43444b 12px);color:#eee}
+.bkr.act{background:linear-gradient(90deg,#ff2424,#d0000f);box-shadow:0 0 10px rgba(255,36,36,.4)}
+.bkr.done{background:#33343b;color:var(--mut)}
+.bkr.new{background:rgba(255,36,36,.25);border:2px solid #ff2424;box-shadow:0 0 12px rgba(255,36,36,.4);color:#fff;cursor:default}
+.bkr .bkt{overflow:hidden;text-overflow:ellipsis}
+.bklist{margin-top:10px}
+.bkitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:8px;color:var(--tx);cursor:pointer}
+.bkitem.mine{border-color:rgba(255,36,36,.55)}
+.bkchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bkchip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px;font-size:13px;font-weight:650}
+.bkchip.me{border-color:#ff2424}
+.bkchip.warn{border-color:var(--amb)}
+.bkchip button{border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;padding:0 4px}
+.bkdur{display:flex;gap:6px;flex-wrap:wrap}
+.bkdur button{flex:1 0 auto;min-width:56px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 8px;font-weight:700;font-size:13px;cursor:pointer}
+.bkdur button.on{border-color:#ff2424;background:rgba(255,36,36,.14)}
+.bkend{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-weight:800}
+.bkpick{max-height:52vh;overflow-y:auto}
+.bkpi{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.05)}
+.bkpi input[type=checkbox]{width:20px;height:20px;accent-color:#ff2424;margin:0}
+.bkacts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+
+.ysban{display:block;width:100%;text-align:left;border:1.5px solid #ff2424;border-radius:16px;padding:14px 16px;margin:0 0 12px;color:#fff;cursor:pointer;
+  background:radial-gradient(120% 160% at 100% 0%,rgba(255,36,36,.3),transparent 60%),#25262b;box-shadow:0 0 14px rgba(255,36,36,.2)}
+.ysban-t{font-weight:800;font-size:16px;margin-bottom:2px}
+#ys{position:fixed;inset:0;z-index:80;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse 120% 40% at 50% 0%,rgba(255,20,20,.18),transparent 60%),url(stars.png) 0 0/480px repeat,#141519;color:#fff}
+body.ys-on{overflow:hidden}
+.ys-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(10px + var(--safe-t)) 14px 10px;background:rgba(20,21,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ys-bar select{flex:1;width:auto;padding:9px 12px}
+.ys-in{max-width:760px;margin:0 auto;padding:16px 14px calc(40px + var(--safe-b))}
+.yhead{text-align:center;padding:16px 0 10px}
+.yhead img{width:min(420px,86%)}
+.yyear{font-size:72px;font-weight:900;line-height:1;margin-top:6px;color:#ff2424;text-shadow:0 0 24px rgba(255,36,36,.45);letter-spacing:-2px}
+.ysub{color:var(--mut);margin-top:6px;font-size:15px}
+.ygrid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(min-width:600px){.ygrid4{grid-template-columns:repeat(4,1fr)}}
+.ygrid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.ygrid2{grid-template-columns:1fr 1fr}}
+.ygrid2.tight{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ybig{background:rgba(35,36,41,.92);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column}
+.ybig b{font-size:28px;font-weight:900;color:#fff;line-height:1.1}
+.ybig span{color:var(--mut);font-size:12.5px;margin-top:3px}
+.ybig i{font-style:normal;color:#77767f;font-size:11px}
+.ygrid2.tight .ybig{padding:10px;background:var(--card2)}.ygrid2.tight .ybig b{font-size:22px}
+.ycard{background:rgba(35,36,41,.92);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:10px}
+.ycard h3{margin:0 0 12px;font-size:15px;letter-spacing:.2px}
+.ybars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:16px}
+.yb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.yb div{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#ff3b3b,#b3000c);box-shadow:0 0 10px rgba(255,36,36,.25)}
+.yb em{font-style:normal;font-size:10px;color:#cfcfd6;margin-bottom:3px;white-space:nowrap}
+.yb span{font-size:11px;color:var(--mut);margin-top:5px;height:14px}
+.ylv{display:flex;align-items:center;gap:10px;margin:10px 0}
+.ylv span{width:92px;font-size:13px}
+.ylvb{flex:1;height:10px;border-radius:9px;background:#33343b;overflow:hidden}
+.ylvb div{height:100%;background:linear-gradient(90deg,#b3000c,#ff3b3b);border-radius:9px}
+.ylv b{width:42px;text-align:right;font-size:13px}
+.yheat{display:grid;grid-template-columns:26px repeat(18,1fr);gap:3px;align-items:center}
+.yheat i{display:block;aspect-ratio:1;border-radius:4px;background:#ff2424}
+.yhh{font-size:10px;color:var(--mut);text-align:center}
+.yhd{font-size:11px;color:var(--mut)}
+.ynote{color:var(--mut);font-size:12px;margin:10px 0 0}
+.yrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+.yrow:first-of-type{border-top:0}
+.yrow .av{width:30px;height:30px;font-size:13px}
+.yrow .av.ov{margin-left:-18px;box-shadow:0 0 0 2px #232429}
+.yrk{width:24px;text-align:center;font-weight:800;color:var(--mut)}
+.yv{font-weight:800;white-space:nowrap}
+.yv small{color:var(--mut);font-weight:600;margin-left:4px}
+.yfacts{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:600px){.yfacts{grid-template-columns:1fr 1fr}}
+.yfact{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
+.yfact span{font-size:20px}
+.yfact b{color:#ff4a4a}
+.ymoney b{font-size:32px;font-weight:900}
+.ymoney span{color:var(--mut);margin-left:8px;font-size:13px}
+.yfoot{text-align:center;color:#77767f;font-size:11.5px;margin-top:22px}
+@media print{
+  @page{size:A4;margin:0}
+  body.printing{padding:0!important;min-height:0!important;overflow:visible!important}
+  html,body{background:#141519!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing>*:not(#ys){display:none!important}
+  body.printing::before{display:none}
+  body.printing #ys{position:static;overflow:visible;background:#141519}
+  .ys-noprint{display:none!important}
+  .ys-in{max-width:none;padding:8mm 9mm}
+  .ygrid4{grid-template-columns:repeat(4,1fr)!important}
+  .ygrid2{grid-template-columns:1fr 1fr!important}
+  .yfacts{grid-template-columns:1fr 1fr!important}
+  .ycard,.ybig,.yfact{break-inside:avoid}
+  .ycard,.ybig{background:#232429!important}
+}
 .lockc{display:flex;align-items:center;gap:12px;background:repeating-linear-gradient(135deg,#16191e,#16191e 10px,#1a1d23 10px,#1a1d23 20px);color:var(--mut);margin-top:10px}
 .lockc b{color:var(--tx);font-size:14px}
 .lockic{font-size:26px;width:40px;text-align:center;opacity:.8}
@@ -284,10 +412,11 @@ details.sec>.body{padding:0 14px 14px}
 .emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
 .emojis button{background:none;border:0;font-size:22px;padding:4px;cursor:pointer;border-radius:8px}
 .emojis button:active{background:var(--card2)}
-@media print{body *{visibility:hidden}.poster,.poster *{visibility:visible}.poster{display:block!important;position:fixed;inset:0;background:#fff;color:#000;text-align:center;padding:40px}}
+@media print{body:not(.printing) *{visibility:hidden}body:not(.printing) .poster,body:not(.printing) .poster *{visibility:visible}body:not(.printing) .poster{display:block!important;position:fixed;inset:0;background:#fff;color:#000;text-align:center;padding:40px}}
 </style>
 </head>
 <body>
+<div id="fx" aria-hidden="true"><i class="f1"></i><i class="f2"></i></div>
 <div id="app"></div>
 <div id="poster" class="poster"></div>
 <nav class="tabs hide" id="nav"><div class="in">
@@ -338,7 +467,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
              set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
              del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
-const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), wantJoin: /[?&]join/.test(location.search), push: { ready: false, on: false } };
+const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), wantJoin: /[?&]join/.test(location.search), wantBk: (location.search.match(/[?&]bk=([\w-]+)/) || [])[1], wantBkA: (location.search.match(/[?&]a=(r10|r0)/) || [])[1], push: { ready: false, on: false } };
 
 /* ---------- utils ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -401,6 +530,7 @@ async function api(action, data, quiet) {
   if (!res.ok) {
     if (res.error === 'AUTH') { logout(true); throw new Error('AUTH'); }
     if (res.error === 'INACTIVE') { logout('inactive'); throw new Error('AUTH'); }
+    if (res.error === 'RENEW') { closeSheet(); toast('Na tréning potrebuješ aktívne členstvo – predĺž si ho 👇', 4000); renew(); throw new Error('RENEW'); }
     if (!quiet) toast(res.error || 'Chyba');
     throw new Error(res.error);
   }
@@ -479,6 +609,12 @@ async function boot() {
   initPush();
   go(S.tab);
   const afterPopups = () => {
+    if (S.wantBk) {
+      const id = S.wantBk, a = S.wantBkA; S.wantBk = null;
+      history.replaceState(null, '', location.pathname);
+      go('home'); openBooking(id, false, a);
+      return;
+    }
     if (S.wantCheckin) {
       S.wantCheckin = false;
       history.replaceState(null, '', location.pathname);
@@ -490,6 +626,280 @@ async function boot() {
   if (S.st.rulesVer && S.st.rulesSeen !== S.st.rulesVer) openRules(true, chain);
   else chain();
 }
+
+/* ---------- REZERVÁCIE (booking) ---------- */
+const BK = { day: 0, data: null, edit: null };
+const BK_H0 = 6, BK_H1 = 23, BK_PX = 44;   // časová os 6:00–23:00
+const okSt = s => s === 'active' || s === 'due' || s === 'entries';
+const stChip = s => '<span class="chip ' + (okSt(s) ? (s === 'due' ? 'st-due' : 'st-active') : 'st-none') + '">' + (okSt(s) ? (s === 'due' ? 'končí čoskoro' : 'aktívne') : s === 'none' ? 'bez členstva' : 'prešlé') + '</span>';
+const dayStart = off => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
+const dayLabel = off => { const d = dayStart(off); return off === 0 ? 'Dnes' : off === 1 ? 'Zajtra' : ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'][d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const bkWhenTxt = b => { const s = new Date(b.start), off = Math.round((dayStart(0).getTime() - new Date(s).setHours(0, 0, 0, 0)) / -864e5); return (off >= 0 && off < 7 ? dayLabel(off) : s.toLocaleDateString('sk-SK')) + ' ' + fmtT(s.getTime()) + '–' + fmtT(new Date(b.end).getTime()); };
+function bkDots(b) { return b.members.map(m => '<i class="bkdot' + (m.lit ? ' on' : '') + '"></i>').join(''); }
+
+async function bkLoad() { BK.data = await api('bookings', null, true); return BK.data; }
+function myTodayBooking() {
+  const l = (S.st.bookings && S.st.bookings.list) || [], end = dayStart(1).getTime(), now = Date.now();
+  return l.filter(b => b.mine && (b.status === 'planned' || b.status === 'active') && new Date(b.start).getTime() < end && new Date(b.end).getTime() > now)[0];
+}
+function bkBanner() {
+  const b = myTodayBooking(); if (!b) return '';
+  const act = b.status === 'active', req = b.requests.length;
+  return '<button class="bkban' + (act ? ' act' : '') + '" onclick="openBooking(\'' + b.id + '\')"><div class="grow"><div class="bkban-t">' + (act ? '🔴 Práve beží tvoj tréning' : '📅 Dnes máš naplánovaný tréning') + '</div>' +
+    '<div class="sub small">' + fmtT(new Date(b.start).getTime()) + '–' + fmtT(new Date(b.end).getTime()) + ' · ' + esc(b.label) + (req ? ' · <b style="color:#ff5252">' + req + ' žiadosť</b>' : '') + ' · ťukni pre detail a úpravy</div></div><div class="bkdots">' + bkDots(b) + '</div></button>';
+}
+
+/* --- celostránkový prehľad --- */
+async function openBookings(day) {
+  if (typeof day === 'number') BK.day = day;
+  let el = document.getElementById('bkp');
+  if (!el) { el = document.createElement('div'); el.id = 'bkp'; el.className = 'fpage'; document.body.appendChild(el); document.body.classList.add('ys-on'); }
+  el.innerHTML = '<div class="ys-bar"><button class="btn ghost sm" onclick="closeBookings()">✕</button><b class="grow" style="font-size:17px">📅 Rezervácie</b></div>' + spinBlock();
+  try { await bkLoad(); } catch (e) { return closeBookings(); }
+  drawBookings();
+}
+function closeBookings() { const el = document.getElementById('bkp'); if (el) el.remove(); document.body.classList.remove('ys-on'); if (S.tab === 'home') refresh().then(renderHome).catch(() => {}); }
+function dayBookings(off) {
+  const a = dayStart(off).getTime(), z = a + 864e5;
+  return BK.data.bookings.filter(b => b.status !== 'cancelled' && new Date(b.start).getTime() < z && new Date(b.end).getTime() > a);
+}
+function bkAxis(off, rowsHtml, onTap) {
+  const a = dayStart(off).getTime() + BK_H0 * 3600e3, W = (BK_H1 - BK_H0) * BK_PX;
+  let hh = '', gl = '';
+  for (let h = BK_H0; h <= BK_H1; h++) { const x = (h - BK_H0) * BK_PX; hh += '<span style="left:' + x + 'px">' + h + ':00</span>'; gl += '<i style="left:' + x + 'px"></i>'; }
+  const now = Date.now(), nx = (now - a) / 3600e3 * BK_PX;
+  return '<div class="bkax" id="bkax"><div class="bkax-in" style="width:' + (W + 30) + 'px"><div class="bkax-h">' + hh + '</div><div class="bkax-b"' + (onTap ? ' data-tap="1"' : '') + '>' + gl +
+    (nx > 0 && nx < W ? '<b class="bkax-now" style="left:' + nx + 'px"></b>' : '') + rowsHtml + '</div></div></div>';
+}
+function bkRect(b, off, cls, inner) {
+  const a = dayStart(off).getTime() + BK_H0 * 3600e3, s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
+  const l = Math.max(0, (s - a) / 3600e3 * BK_PX), w = Math.max(18, (e - Math.max(s, a)) / 3600e3 * BK_PX);
+  return '<div class="bkr ' + cls + '" style="left:' + l + 'px;width:' + w + 'px"' + (b.id ? ' data-bk="' + b.id + '"' : '') + '>' + inner + '</div>';
+}
+function bkRowInner(b) {
+  return b.status === 'active' ? '<span class="bkdots">' + bkDots(b) + '</span><span class="bkt">' + b.lit + '/' + b.members.length + '</span>' :
+    '<span class="bkt">' + esc(b.label) + ' · ' + fmtT(new Date(b.start).getTime()) + '</span>';
+}
+function drawBookings() {
+  const el = document.getElementById('bkp'), D = BK.data, list = dayBookings(BK.day);
+  const rows = list.map(b => '<div class="bkrow">' + bkRect(b, BK.day, b.status === 'active' ? 'act' : b.status === 'ended' ? 'done' : 'plan', bkRowInner(b)) + '</div>').join('') || '<div class="bkrow empty">Zatiaľ žiadna rezervácia – gym je voľný 🙌</div>';
+  const mineLive = D.bookings.find(b => b.mine && (b.status === 'planned' || b.status === 'active'));
+  el.innerHTML = '<div class="ys-bar"><button class="btn ghost sm" onclick="closeBookings()">✕</button><b class="grow" style="font-size:17px">📅 Rezervácie</b></div><div class="ys-in">' +
+    '<p class="sub" style="margin:0 0 12px">Daj ostatným vedieť, kedy prídeš cvičiť a s kým. Rezervovať sa dá 7 dní dopredu, max. 2 hodiny (dá sa predĺžiť 2× o 30 min).</p>' +
+    '<div class="bkdays">' + Array.from({ length: 7 }, (_, i) => '<button class="' + (i === BK.day ? 'on' : '') + '" data-d="' + i + '">' + dayLabel(i) + '<small>' + dayBookings(i).length + '</small></button>').join('') + '</div>' +
+    bkAxis(BK.day, rows) +
+    '<div class="bklist">' + (list.length ? list.map(b => '<button class="bkitem' + (b.mine ? ' mine' : '') + '" data-bk="' + b.id + '"><div class="grow"><b>' + esc(b.label) + '</b>' + (b.mine ? ' <span class="chip st-active">si v ňom</span>' : '') +
+      '<div class="sub small">' + fmtT(new Date(b.start).getTime()) + '–' + fmtT(new Date(b.end).getTime()) + ' · ' + b.members.length + ' ' + (b.members.length === 1 ? 'človek' : b.members.length < 5 ? 'ľudia' : 'ľudí') +
+      (b.status === 'active' ? ' · <span style="color:#ff5252">práve beží</span>' : b.status === 'ended' ? ' · skončil' : '') + '</div></div><span class="bkdots">' + bkDots(b) + '</span></button>').join('') : '') + '</div>' +
+    (D.canCreate ? '<button class="big-cta" id="bknew" style="margin-top:14px">＋ Nová rezervácia<small>' + dayLabel(BK.day) + '</small></button>' :
+      '<div class="banner info" style="margin-top:14px"><div style="font-size:20px">ℹ️</div><div class="grow">' + (isPend() ? 'Rezervácie budeš môcť vytvárať po schválení registrácie.' : mineLive ? 'Už si v tréningu <b>' + esc(mineLive.label) + '</b> (' + bkWhenTxt(mineLive) + '). Novú rezerváciu vytvoríš, keď skončí – pridať ťa však môžu aj do ďalšej.' : 'Novú rezerváciu teraz vytvoriť nemôžeš.') + '</div></div>') +
+    '</div>';
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { BK.day = +b.dataset.d; drawBookings(); });
+  el.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => openBooking(b.dataset.bk));
+  const nb = el.querySelector('#bknew'); if (nb) nb.onclick = () => openBkForm(null);
+  bkScrollAxis();
+}
+function bkScrollAxis(t) {
+  const ax = document.getElementById('bkax'); if (!ax) return;
+  const ref = t || (BK.day === 0 ? Date.now() : dayStart(BK.day).getTime() + 16 * 3600e3);
+  ax.scrollLeft = Math.max(0, (ref - dayStart(BK.day).getTime() - BK_H0 * 3600e3) / 3600e3 * BK_PX - ax.clientWidth / 3);
+}
+
+/* --- formulár: nová / úprava --- */
+function openBkForm(b) {
+  const D = BK.data;
+  const st = b ? new Date(b.start) : (() => { const d = dayStart(BK.day); const n = new Date(); if (BK.day === 0) { d.setHours(n.getHours(), Math.ceil((n.getMinutes() + 1) / 15) * 15, 0, 0); } else d.setHours(17, 0, 0, 0); return d; })();
+  BK.edit = { id: b ? b.id : null, start: st.getTime(), minutes: b ? Math.round((new Date(b.end) - new Date(b.start)) / 60000) : 90,
+    keys: b ? b.members.filter(m => m.key !== S.st.me.key).map(m => m.key) : [], orig: b ? b.members.map(m => m.key) : [], day: Math.round((new Date(st).setHours(0, 0, 0, 0) - dayStart(0).getTime()) / 864e5) };
+  drawBkForm();
+}
+function drawBkForm() {
+  const el = document.getElementById('bkp'), E = BK.edit, D = BK.data;
+  const people = D.people || [], byKey = {}; people.forEach(p => { byKey[p.key] = p; });
+  const others = dayBookings(E.day).filter(b => b.id !== E.id);
+  const preview = { start: new Date(E.start).toISOString(), end: new Date(E.start + E.minutes * 60000).toISOString() };
+  const myRow = '<div class="bkrow">' + bkRect(preview, E.day, 'new', '<span class="bkt">' + esc(S.st.me.name) + (E.keys.length ? ' +' + E.keys.length : '') + ' · ' + fmtT(E.start) + '–' + fmtT(E.start + E.minutes * 60000) + '</span>') + '</div>';
+  const rows = others.map(b => '<div class="bkrow">' + bkRect(b, E.day, b.status === 'active' ? 'act' : 'plan', bkRowInner(b)) + '</div>').join('') + myRow;
+  const inGym = new Set([S.st.me.key].concat(E.keys));
+  others.filter(b => new Date(b.start) < E.start + E.minutes * 60000 && new Date(b.end) > E.start).forEach(b => b.members.forEach(m => inGym.add(m.key)));
+  const cap = inGym.size > (D.cap || 6), bad = E.keys.filter(k => byKey[k] && !okSt(byKey[k].st));
+  const hm = new Date(E.start), hmv = String(hm.getHours()).padStart(2, '0') + ':' + String(hm.getMinutes()).padStart(2, '0');
+  el.innerHTML = '<div class="ys-bar"><button class="btn ghost sm" id="bkback">← Späť</button><b class="grow" style="font-size:17px">' + (E.id ? '✏️ Upraviť tréning' : '＋ Nová rezervácia') + '</b></div><div class="ys-in">' +
+    (E.id ? '' : '<div class="bkdays">' + Array.from({ length: 7 }, (_, i) => '<button class="' + (i === E.day ? 'on' : '') + '" data-d="' + i + '">' + dayLabel(i) + '</button>').join('') + '</div>') +
+    '<h2 style="margin-top:6px">🤝 Gym bros</h2><div class="bkchips"><span class="bkchip me">' + avHtml(S.st.me.key, S.st.me.name, 'xs') + esc(S.st.me.name) + '</span>' +
+    E.keys.map(k => { const p = byKey[k] || { name: '?' }; return '<span class="bkchip' + (p.st && !okSt(p.st) ? ' warn' : '') + '">' + avHtml(k, p.name, 'xs') + esc(p.name) + '<button data-rm="' + k + '">✕</button></span>'; }).join('') + '</div>' +
+    '<button class="btn ghost block" id="bkadd">＋ Pridať gym bros</button>' +
+    (bad.length ? '<div class="banner warn" style="margin-top:10px"><div>⚠️</div><div class="grow">' + bad.map(k => esc(byKey[k].name)).join(', ') + ' ' + (bad.length > 1 ? 'nemajú' : 'nemá') + ' platné členstvo – pred tréningom si ho treba predĺžiť.</div></div>' : '') +
+    '<h2>⏱ Kedy</h2><div class="bkdur">' + [30, 45, 60, 75, 90, 105, 120].map(m => '<button class="' + (m === E.minutes ? 'on' : '') + '" data-m="' + m + '">' + (m < 60 ? m + ' min' : (m / 60).toLocaleString('sk-SK') + ' h') + '</button>').join('') + '</div>' +
+    '<div class="grid2" style="margin-top:10px"><div><label>Začiatok</label><input type="time" id="bkst" step="900" value="' + hmv + '"></div><div><label>Koniec</label><div class="bkend">' + fmtT(E.start + E.minutes * 60000) + '</div></div></div>' +
+    bkAxis(E.day, rows, true) + '<p class="sub small center" style="margin:6px 0 0">Ťukni na časovú os a posuň začiatok · sivé = rezervácie ostatných</p>' +
+    (cap ? '<div class="banner warn" style="margin-top:10px"><div>👥</div><div class="grow">V tom čase bude v gyme asi <b>' + inGym.size + ' ľudí</b> (odporúčané max. ' + (D.cap || 6) + '). Rezervovať môžeš, len buďte tolerantní – prípadne si vyber iný čas.</div></div>' : '') +
+    '<button class="big-cta" id="bksave" style="margin-top:14px">' + (E.id ? '💾 Uložiť zmeny' : '📅 Rezervovať') + '<small>' + dayLabel(E.day) + ' ' + fmtT(E.start) + '–' + fmtT(E.start + E.minutes * 60000) + '</small></button>' +
+    '<p class="sub small center">Všetci členovia dostanú notifikáciu. Pridaní sa môžu z tréningu sami odobrať.</p></div>';
+  el.querySelector('#bkback').onclick = () => E.id ? openBooking(E.id, true) : drawBookings();
+  el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const t = new Date(E.start), d = dayStart(+b.dataset.d); d.setHours(t.getHours(), t.getMinutes()); E.day = +b.dataset.d; E.start = d.getTime(); drawBkForm(); });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { E.keys = E.keys.filter(k => k !== b.dataset.rm); drawBkForm(); });
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { E.minutes = +b.dataset.m; drawBkForm(); });
+  el.querySelector('#bkst').onchange = e => { const p = e.target.value.split(':'); if (p.length < 2) return; const d = dayStart(E.day); d.setHours(+p[0], Math.round(+p[1] / 15) * 15, 0, 0); E.start = d.getTime(); drawBkForm(); };
+  el.querySelector('#bkadd').onclick = openBkPicker;
+  const tap = el.querySelector('[data-tap]');
+  tap.onclick = ev => { if (ev.target.closest('[data-bk]')) return; const r = tap.getBoundingClientRect(), x = ev.clientX - r.left; const t = dayStart(E.day).getTime() + BK_H0 * 3600e3 + Math.round(x / BK_PX * 4) * 900e3; E.start = t; drawBkForm(); };
+  el.querySelector('#bksave').onclick = saveBk;
+  bkScrollAxis(E.start);
+}
+function openBkPicker() {
+  const E = BK.edit, people = BK.data.people || [], sel = new Set(E.keys);
+  const sh = sheet('<h3 style="font-size:20px">🤝 S kým budeš cvičiť?</h3><p class="sub small" style="margin:0 0 10px">Hore sú tí, s ktorými cvičíš najčastejšie.</p><input id="bkq" placeholder="🔍 Hľadať člena" style="margin-bottom:8px"><div class="bkpick" id="bkpl"></div>' +
+    '<button class="btn acc block" id="bkpok" style="margin-top:10px">Hotovo</button>');
+  const draw = () => {
+    const q = (sh.querySelector('#bkq').value || '').toLowerCase();
+    sh.querySelector('#bkpl').innerHTML = people.filter(p => !q || p.name.toLowerCase().indexOf(q) >= 0).map(p => '<label class="bkpi"><input type="checkbox" data-k="' + p.key + '"' + (sel.has(p.key) ? ' checked' : '') + '>' + avHtml(p.key, p.name, 'xs') + '<b class="grow">' + esc(p.name) + '</b>' + stChip(p.st) + '</label>').join('') || '<p class="sub">Nikto nenájdený.</p>';
+    sh.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.k) : sel.delete(c.dataset.k); });
+  };
+  sh.querySelector('#bkq').oninput = draw; draw();
+  sh.querySelector('#bkpok').onclick = () => { E.keys = Array.from(sel); closeSheet(); drawBkForm(); };
+}
+async function saveBk() {
+  const E = BK.edit, btn = document.getElementById('bksave'); busy(btn, true);
+  try {
+    let r;
+    if (E.id) {
+      const now = [S.st.me.key].concat(E.keys), b = BK.data.bookings.find(x => x.id === E.id);
+      const data = { id: E.id, add: now.filter(k => E.orig.indexOf(k) < 0), remove: E.orig.filter(k => now.indexOf(k) < 0 && k !== S.st.me.key) };
+      if (b.status === 'planned' && (new Date(b.start).getTime() !== E.start || Math.round((new Date(b.end) - new Date(b.start)) / 60000) !== E.minutes)) { data.start = new Date(E.start).toISOString(); data.minutes = E.minutes; }
+      r = await api('bookUpdate', data);
+    } else r = await api('bookCreate', { start: new Date(E.start).toISOString(), minutes: E.minutes, members: E.keys });
+    toast(E.id ? 'Uložené ✓ Účastníci dostali notifikáciu' : 'Rezervované ✓ Všetci dostali notifikáciu');
+    await bkLoad(); BK.day = E.day; openBooking(r.id || E.id, true, null, r.warn);
+  } catch (e) { busy(btn, false); }
+}
+
+/* --- detail rezervácie --- */
+async function openBooking(id, inPage, prompt, warn) {
+  if (!BK.data || !inPage) { try { await bkLoad(); } catch (e) { return; } }
+  const b = BK.data.bookings.find(x => x.id === id);
+  if (!b) { toast('Tréning už neexistuje alebo skončil.'); if (document.getElementById('bkp')) drawBookings(); return; }
+  if (document.getElementById('bkp')) drawBookings();
+  const me = S.st.me, meIn = b.members.find(m => m.key === me.key), pend = isPend(), now = Date.now(), s = new Date(b.start).getTime();
+  const soon = b.status === 'planned' && s - now <= 30 * 60000, live = b.status === 'planned' || b.status === 'active';
+  const ppl = b.members.map((m, i) => '<div class="bkpi">' + avHtml(m.key, m.name, 'xs') + '<b class="grow">' + esc(m.name) + (i === 0 ? ' <span class="sub small">(vedie)</span>' : '') + '</b>' +
+    (b.status === 'active' ? (m.lit ? '<span class="chip st-active">🔴 v gyme</span>' : m.came ? '<span class="chip">odišiel</span>' : '<span class="chip">ešte nie</span>') : stChip(m.st)) + '</div>').join('');
+  const reqs = b.requests.length ? '<h2>🙋 Žiadosti o pridanie</h2>' + b.requests.map(r => '<div class="bkpi">' + avHtml(r.key, r.name, 'xs') + '<b class="grow">' + esc(r.name) + (!okSt(r.st) ? ' <span class="chip st-none">bez platného členstva</span>' : '') + '</b>' +
+    (pend ? '' : '<button class="btn sm ghost" data-rej="' + r.key + '">✕</button><button class="btn sm acc" data-acc="' + r.key + '">Pridať</button>') + '</div>').join('') : '';
+  let acts = '';
+  const P = prompt === 'r10' && b.status === 'planned' ? '<div class="banner warn"><div>⏰</div><div class="grow"><b>Tréning začína o ' + Math.max(0, Math.round((s - now) / 60000)) + ' min. Stíhaš?</b></div></div>' :
+    prompt === 'r0' && live ? '<div class="banner warn"><div>🏁</div><div class="grow"><b>Tréning začína!</b> Keď si v gyme, potvrď príchod.</div></div>' : '';
+  if (meIn && live) {
+    const lit = meIn.lit;
+    if (b.status === 'active' && lit) acts += '<div class="grid2"><button class="btn acc" id="bkext"' + (b.ext >= 2 ? ' disabled' : '') + '>+30 min' + (b.ext >= 2 ? ' (max)' : '') + '</button><button class="btn red" id="bkend">Končím</button></div>';
+    else if (b.status === 'active' || soon) acts += '<button class="big-cta" id="bkarr">✅ Som v gyme – začať<small>' + (b.status === 'active' ? 'pridáš sa k ' + b.lit + ' v gyme' : 'tréning sa začne hneď') + '</small></button>';
+    if (b.status === 'planned' && prompt === 'r10') acts += '<button class="btn acc block" id="bkok">👍 Stíham</button>';
+    if (b.status === 'planned' && !b.shifted && !pend) acts += '<button class="btn ghost block" id="bkshift">⏩ Posunúť o 15 min (len raz)</button>';
+    if (b.status === 'planned' && !pend) acts += '<button class="btn ghost block" id="bkedit">✏️ Upraviť čas a členov</button>';
+    else if (b.status === 'active' && !pend) acts += '<button class="btn ghost block" id="bkedit">➕ Pridať / odobrať členov</button>';
+    acts += '<button class="btn ghost block" id="bkleave" style="color:#ff6b6b">🚪 Odísť z tréningu</button>';
+  } else if (live && !pend) {
+    acts = b.requested ? '<div class="banner info"><div>⏳</div><div class="grow">Žiadosť o pridanie čaká na potvrdenie účastníkov.</div></div>' :
+      '<button class="btn acc block" id="bkreq">🙋 Požiadať o pridanie</button>' + (!okSt(me.status) ? '<p class="sub small center">⚠️ Nemáš platné členstvo – pred tréningom si ho predĺž.</p>' : '');
+  }
+  const sh = sheet('<h3 style="font-size:20px">' + (b.status === 'active' ? '🔴 ' : '📅 ') + esc(b.label) + '</h3><p class="sub" style="margin:0 0 10px">' + bkWhenTxt(b) +
+    (b.status === 'active' ? ' · <b style="color:#ff5252">práve beží (' + b.lit + '/' + b.members.length + ')</b>' : b.status === 'ended' ? ' · skončil' : '') + (b.shifted ? ' · posunutý' : '') + (b.ext ? ' · predĺžený ' + b.ext + '×' : '') + '</p>' + P +
+    (warn ? warn.split('\n').map(w => '<div class="banner warn"><div class="grow">' + esc(w) + '</div></div>').join('') : '') +
+    '<h2>👥 Kto ide (' + b.members.length + ')</h2>' + ppl + reqs + '<div class="bkacts">' + acts + '</div><button class="btn ghost block" onclick="__close()" style="margin-top:8px">Zavrieť</button>');
+  const done = async (msg, keep) => { toast(msg, msg.length > 60 ? 4500 : 2600); await Promise.all([bkLoad(), refresh()]).catch(() => {}); closeSheet(); if (document.getElementById('bkp')) drawBookings(); else if (S.tab === 'home') renderHome(); if (keep) openBooking(id, true); };
+  const on = (sel, fn) => { const x = sh.querySelector(sel); if (x) x.onclick = async () => { busy(x, true); try { await fn(); } catch (e) { busy(x, false); } }; };
+  on('#bkarr', async () => { const r = await api('bookArrive', { id: id }); await done(r.warn ? '⚠️ ' + r.warn : 'Si v gyme 💪 Ostatní dostali notifikáciu'); });
+  on('#bkext', async () => { const r = await api('bookExtend', { id: id }); await done('Predĺžené do ' + fmtT(new Date(r.end).getTime())); });
+  on('#bkend', async () => { await api('endSession'); await done('Tréning ukončený 👋'); });
+  on('#bkok', async () => { closeSheet(); toast('Super, vidíme sa 💪'); });
+  on('#bkshift', async () => { const r = await api('bookShift', { id: id }); await done('Posunuté na ' + fmtT(new Date(r.start).getTime()) + ' – účastníci dostali správu'); });
+  on('#bkreq', async () => { const r = await api('bookRequest', { id: id }); await done(r.warn || 'Žiadosť odoslaná ✓'); });
+  on('#bkleave', async () => { if (!await ask('Naozaj odísť z tréningu ' + b.label + '?', 'Odísť', true)) return; await api('bookLeave', { id: id }); await done('Odišiel si z tréningu'); });
+  const ed = sh.querySelector('#bkedit'); if (ed) ed.onclick = async () => { closeSheet(); if (!document.getElementById('bkp')) { await openBookings(); } openBkForm(b); };
+  sh.querySelectorAll('[data-acc],[data-rej]').forEach(x => x.onclick = async () => { busy(x, true); try { await api('bookAnswer', { id: id, key: x.dataset.acc || x.dataset.rej, accept: !!x.dataset.acc }); await done(x.dataset.acc ? 'Pridaný ✓' : 'Žiadosť odmietnutá', true); } catch (e) { busy(x, false); } });
+}
+window.openBooking = openBooking; window.openBookings = openBookings; window.closeBookings = closeBookings;
+
+/* ---------- ROČNÉ ŠTATISTIKY (admin) ---------- */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const YWD = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+function yearPromo() {
+  if (!S.st || S.st.me.role !== 'admin') return false;
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  return m === 11 && day >= 6 && day <= 30;
+}
+function yearBanner() {
+  return yearPromo() ? '<button class="ysban" onclick="openYearStats()"><div class="ysban-t">📊 Rok ' + new Date().getFullYear() + ' v UG Gym</div><div class="sub small">Pozri si ročné štatistiky gymu – dostupné do 30. 12.</div></button>' : '';
+}
+async function openYearStats(year) {
+  let el = document.getElementById('ys');
+  if (!el) { el = document.createElement('div'); el.id = 'ys'; document.body.appendChild(el); document.body.classList.add('ys-on'); }
+  el.innerHTML = '<div class="ys-bar ys-noprint"><button class="btn ghost sm" id="ysx">✕ Zavrieť</button></div>' + spinBlock();
+  el.querySelector('#ysx').onclick = closeYearStats;
+  try {
+    const r = await api('yearStats', { year: year || new Date().getFullYear() });
+    el.innerHTML = yearHtml(r);
+    el.querySelector('#ysx').onclick = closeYearStats;
+    el.querySelector('#ysy').onchange = e => openYearStats(e.target.value);
+    el.querySelector('#yspdf').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 50); };
+    el.scrollTop = 0;
+  } catch (e) { closeYearStats(); }
+}
+function closeYearStats() { const el = document.getElementById('ys'); if (el) el.remove(); document.body.classList.remove('ys-on'); }
+function yearHtml(r) {
+  const t = r.totals, n = v => (Math.round(v * 10) / 10).toLocaleString('sk-SK'), eur = v => (Math.round(v)).toLocaleString('sk-SK') + ' €';
+  const maxM = Math.max(1, ...r.months.map(m => m.sessions)), maxR = Math.max(1, ...r.months.map(m => m.revenue));
+  const maxW = Math.max(1, ...r.weekday), maxHeat = Math.max(1, ...r.heat.flat());
+  const H0 = 6, H1 = 23;
+  const big = (v, l, s) => '<div class="ybig"><b>' + v + '</b><span>' + l + '</span>' + (s ? '<i>' + s + '</i>' : '') + '</div>';
+  const person = (p, right, i) => '<div class="yrow">' + (i !== undefined ? '<span class="yrk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.') + '</span>' : '') + avHtml(p.key, p.name) + '<b class="grow">' + esc(p.name) + '</b><span class="yv">' + right + '</span></div>';
+  const card = (title, body, cls) => '<section class="ycard' + (cls ? ' ' + cls : '') + '"><h3>' + title + '</h3>' + body + '</section>';
+  const bars = (vals, labels, max, fmt) => '<div class="ybars">' + vals.map((v, i) => '<div class="yb"><em>' + (v ? fmt(v) : '') + '</em><div style="height:' + Math.max(2, v / max * 100) + '%"></div><span>' + labels[i] + '</span></div>').join('') + '</div>';
+  const fact = (ic, txt) => '<div class="yfact"><span>' + ic + '</span><div>' + txt + '</div></div>';
+  const top = r.top[0], lv = r.levels, lvT = Math.max(1, lv.short + lv.medium + lv.long);
+  const years = r.years.map(y => '<option' + (y === r.year ? ' selected' : '') + '>' + y + '</option>').join('');
+  return '<div class="ys-bar ys-noprint"><button class="btn ghost sm" id="ysx">✕</button><select id="ysy">' + years + '</select><button class="btn acc sm" id="yspdf">⬇️ Export PDF</button></div>' +
+    '<div class="ys-in">' +
+    '<header class="yhead"><img src="logo.png" alt="Underground Gym"><div class="yyear">' + r.year + '</div><div class="ysub">Rok v Underground Gyme v číslach</div></header>' +
+    '<div class="ygrid4">' + big(t.sessions.toLocaleString('sk-SK'), 'tréningov') + big(n(t.hours), 'hodín v gyme') + big(t.members, 'cvičiacich členov') + big(t.days, 'dní s tréningom', 'z ' + (r.year === String(new Date().getFullYear()) ? 'doterajších dní roka' : 'roka')) + '</div>' +
+    '<div class="ygrid4">' + big(t.avgMin + ' min', 'priemerný tréning') + big(n(t.perMember), 'tréningov na člena') + big(t.newMembers, 'nových členov') + big(t.activeNow, 'aktívnych členstiev teraz') + '</div>' +
+    card('📅 Tréningy po mesiacoch', bars(r.months.map(m => m.sessions), MONTHS, maxM, v => v)) +
+    '<div class="ygrid2">' +
+    card('🗓 Najsilnejšie dni', bars(r.weekday, YWD, maxW, v => v)) +
+    card('⏱ Dĺžka tréningov', ['short', 'medium', 'long'].map((k, i) => '<div class="ylv"><span>' + ['⚡ Krátko', '🔥 Stredne', '🦍 Dlhšie'][i] + '</span><div class="ylvb"><div style="width:' + (lv[k] / lvT * 100) + '%"></div></div><b>' + Math.round(lv[k] / lvT * 100) + ' %</b></div>').join('')) +
+    '</div>' +
+    card('🔥 Kedy je gym najplnší', '<div class="yheat"><div></div>' + Array.from({ length: H1 - H0 + 1 }, (_, i) => '<span class="yhh">' + ((H0 + i) % 3 === 0 ? H0 + i : '') + '</span>').join('') +
+      r.heat.map((row, d) => '<span class="yhd">' + YWD[d] + '</span>' + row.slice(H0, H1 + 1).map(v => '<i style="opacity:' + (v ? .12 + .88 * v / maxHeat : .04) + '"></i>').join('')).join('') + '</div><p class="ynote">Čím červenšie políčko, tým viac ľudí bolo v gyme v daný deň a hodinu.</p>') +
+    '<div class="ygrid2">' +
+    card('🏆 Najviac tréningov', r.top.slice(0, 5).map((p, i) => person(p, p.v + '× <small>' + n(p.hours) + ' h</small>', i)).join('') || '<p class="ynote">Žiadne dáta.</p>') +
+    card('⏳ Najviac hodín', r.topHours.map((p, i) => person(p, n(p.v) + ' h', i)).join('') || '<p class="ynote">Žiadne dáta.</p>') +
+    '</div><div class="ygrid2">' +
+    card('🤝 Gym bros roka', r.bros.map((b, i) => '<div class="yrow"><span class="yrk">' + (i + 1) + '.</span>' + avHtml(b.a.key, b.a.name) + avHtml(b.b.key, b.b.name, 'ov') + '<b class="grow">' + esc(b.a.name) + ' & ' + esc(b.b.name) + '</b><span class="yv">' + n(b.hours) + ' h</span></div>').join('') || '<p class="ynote">Žiadne dáta.</p>') +
+    card('📆 Najdlhšie série', r.streaks.map((p, i) => person(p, p.v + ' dní', i)).join('') || '<p class="ynote">Žiadne dáta.</p>') +
+    '</div>' +
+    card('✨ Zaujímavosti', '<div class="yfacts">' +
+      (r.busiest ? fact('📈', 'Najrušnejší deň bol <b>' + fmtD(r.busiest.date) + '</b> – <b>' + r.busiest.n + ' tréningov</b>.') : '') +
+      (top ? fact('👑', '<b>' + esc(top.name) + '</b> bol v gyme najčastejšie – <b>' + top.v + '×</b>.') : '') +
+      (r.early[0] ? fact('🌅', 'Ranné vtáča: <b>' + esc(r.early[0].name) + '</b> – ' + r.early[0].v + '× pred 9:00.') : '') +
+      (r.late[0] ? fact('🌙', 'Nočná sova: <b>' + esc(r.late[0].name) + '</b> – ' + r.late[0].v + '× po 19:00.') : '') +
+      (r.earliest ? fact('⏰', 'Najskorší príchod: <b>' + r.earliest.time + '</b> (' + esc(r.earliest.who.name) + ', ' + fmtD(r.earliest.date) + ').') : '') +
+      (r.latest ? fact('🔦', 'Najneskorší odchod: <b>' + r.latest.time + '</b> (' + esc(r.latest.who.name) + ', ' + fmtD(r.latest.date) + ').') : '') +
+      (r.longest ? fact('🦍', 'Najdlhší tréning: <b>' + Math.floor(r.longest.min / 60) + ' h ' + (r.longest.min % 60) + ' min</b> (' + esc(r.longest.who.name) + ').') : '') +
+      fact('🏋️', 'Spolu ' + n(t.hours) + ' hodín = <b>' + n(t.hours / 24) + ' dní</b> nepretržitého cvičenia.') +
+      '</div>') +
+    '<div class="ygrid2">' +
+    card('💶 Príjmy', '<div class="ymoney"><b>' + eur(t.revenue) + '</b><span>' + t.payments + ' platieb</span></div>' + bars(r.months.map(m => m.revenue), MONTHS.map(m => m[0]), maxR, v => Math.round(v)) +
+      (t.balEnd !== null ? '<div class="yrow"><span class="grow">Stav účtu</span><span class="yv">' + (t.balStart !== null ? eur(t.balStart) + ' → ' : '') + '<b>' + eur(t.balEnd) + '</b></span></div>' : '')) +
+    card('🎟 Predané členstvá', r.plans.map(p => '<div class="yrow"><b class="grow">' + esc(p.label) + '</b><span class="yv">' + p.n + '× <small>' + eur(p.sum) + '</small></span></div>').join('') || '<p class="ynote">Žiadne platby.</p>') +
+    '</div><div class="ygrid2">' +
+    card('🥇 Rekordy roka', (r.prs.records.map(x => '<div class="yrow">' + avHtml(x.key, x.name) + '<div class="grow"><b>' + esc(x.cat) + '</b><div class="ynote" style="margin:0">' + esc(x.name) + '</div></div><span class="yv">' + esc(String(x.value)) + ' ' + esc(x.unit === 'time' ? 's' : x.unit) + '</span></div>').join('') || '<p class="ynote">Žiadne PR.</p>') +
+      '<p class="ynote">' + r.prs.entries + ' zapísaných výsledkov' + (r.prs.top[0] ? ' · najviac: ' + esc(r.prs.top[0].name) + ' (' + r.prs.top[0].v + ')' : '') + '</p>') +
+    card('⭐ Komunita', '<div class="ygrid2 tight">' + big(r.help.points, 'bodov za pomoc') + big(r.feed.posts, 'správ vo feede') + big(r.feed.votes, 'hlasov v anketách') + big(r.feed.complaints, 'anonymných podnetov') + '</div>' +
+      r.help.top.slice(0, 3).map((p, i) => person(p, p.v + ' b', i)).join('')) +
+    '</div>' +
+    '<footer class="yfoot">Underground Gym · štatistiky ' + r.year + ' · vygenerované ' + new Date(r.generatedAt).toLocaleDateString('sk-SK') + '</footer></div>';
+}
+window.openYearStats = openYearStats;
 
 /* ---------- REGISTRÁCIA NOVÉHO ČLENA ---------- */
 const INSTALL = {
@@ -702,6 +1112,10 @@ function memberBanner() {
 const memberByKey = k => (S.st.members.find(m => m.key === k) || { name: '?' });
 
 /* ---------- HOME ---------- */
+function BKBTN() {
+  const n = ((S.st.bookings && S.st.bookings.list) || []).filter(b => b.status === 'planned').length;
+  return '<button class="statbtn" id="tbk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rezervácie' + (n ? ' <span class="badge">' + n + '</span>' : '') + '</button>';
+}
 function renderHome() {
   const st = S.st, me = st.me, now = Date.now();
   const active = activeKeys();
@@ -718,15 +1132,18 @@ function renderHome() {
   $('#app').innerHTML = '<div class="wrap">' + demoBar() +
     '<div class="top"><div><img class="brand" src="logo.png" alt="' + esc(st.club) + '"></div>' +
     '<div onclick="__go(\'me\')" style="cursor:pointer">' + avHtml(me.key, me.name, 'on') + '</div></div>' +
-    pushBanner() + pendBanner() + memberBanner() + myCard +
+    pushBanner() + pendBanner() + bkBanner() + yearBanner() + memberBanner() + myCard +
     '<h2>' + (active.length ? '<span class="pulse"></span>' : '') + ' Kto je v gyme <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">· ' + (active.length + (isPend() ? (S.st.othersActive || 0) : 0)) + '</span></h2>' +
     timeline() + (isPend() ? lockCard('Ostatných členov uvidíš po schválení registrácie', S.st.othersActive ? 'Práve cvičí ďalších ' + S.st.othersActive + ' 🏋️' : '') :
     '<p class="sub small center" style="margin-top:8px">Biela čiara = teraz · kto skončil pred viac ako hodinou, zmizne</p>' +
-    '<button class="statbtn" id="tstat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Štatistiky návštevnosti</button>') +
+    '<div class="statrow"><button class="statbtn" id="tstat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Návštevnosť</button>' + BKBTN() + '</div>') +
+    (isPend() ? '<div class="statrow">' + BKBTN() + '</div>' : '') +
     feedHtml() +
     '<div class="quick"><button id="hcmp" class="q-warn' + (isPend() ? ' locked' : '') + '">' + IC_ALERT + '<span>' + (isPend() ? '🔒 ' : '') + 'Anonymná správa</span></button><button id="hrules" class="q-help">' + IC_HELP + '<span>Pravidlá gymu</span></button><button id="hwa" class="q-wa' + (isPend() ? ' locked' : '') + '">' + IC_WA + '<span>' + (isPend() ? '🔒 ' : '') + 'WhatsApp</span></button></div></div>';
   const cib = $('#cib'); if (cib) cib.onclick = openCheckin;
   const ts = $('#tstat'); if (ts) ts.onclick = openTraffic;
+  const tb = $('#tbk'); if (tb) tb.onclick = () => openBookings(0);
+  document.querySelectorAll('.tl-row[data-bk]').forEach(r => r.onclick = () => openBooking(r.dataset.bk));
   const lockedToast = () => toast('🔒 Dostupné po schválení registrácie');
   $('#hcmp').onclick = isPend() ? lockedToast : openComplaint; $('#hwa').onclick = isPend() ? lockedToast : openWhatsApp; $('#hrules').onclick = () => openRules(false);
   const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
@@ -746,6 +1163,7 @@ function timeline() {
   const HIDE_AFTER = 60 * 60000;   // kto skončil pred viac ako hodinou, zmizne
   const groups = {};
   S.st.sessions.forEach(s => {
+    if (s.bk && ((S.st.bookings && S.st.bookings.list) || []).some(b => b.id === s.bk)) return;   // patrí do skupinového riadku
     const x = { s: s, a: new Date(s.start).getTime(), b: new Date(s.end).getTime() };
     if (!(x.b > now - HIDE_AFTER && x.a < we)) return;
     (groups[s.key] = groups[s.key] || []).push(x);
@@ -754,6 +1172,8 @@ function timeline() {
     const bars = groups[k].sort((x, y) => x.a - y.a);
     return { key: k, bars: bars, active: bars.some(x => !x.s.ended), first: bars[0].a, mine: bars.some(x => x.s.mine) };
   }).sort((x, y) => (y.active - x.active) || (x.first - y.first));
+  const bks = ((S.st.bookings && S.st.bookings.list) || []).filter(b => b.status !== 'cancelled' && new Date(b.end).getTime() > now - HIDE_AFTER && new Date(b.start).getTime() < we - 20 * 60000)
+    .sort((x, y) => (y.status === 'active') - (x.status === 'active') || (new Date(x.start) - new Date(y.start)));
   const pct = t => Math.max(0, Math.min(1, (t - ws) / span));
   const LW = 96;
   let head = '', grid = '';
@@ -763,8 +1183,8 @@ function timeline() {
     if (Math.abs(p - pct(now)) > 0.09) head += '<span style="left:' + (p * 100) + '%">' + fmtT(t) + '</span>';
     grid += '<div class="tl-grid" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + p + ')"></div>';
   }
-  if (!rows.length && isPend()) return '';
-  if (!rows.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
+  if (!rows.length && !bks.length && isPend()) return '';
+  if (!rows.length && !bks.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
   const body = rows.map(r => {
     const m = memberByKey(r.key);
     const bars = r.bars.map(x => {
@@ -774,7 +1194,14 @@ function timeline() {
     }).join('');
     return '<div class="tl-row"><div class="tl-name" title="' + esc(m.name) + '">' + avHtml(r.key, m.name, 'xs') + '<span>' + esc(m.name) + '</span></div><div class="tl-track">' + bars + '</div></div>';
   }).join('');
-  return '<div class="tl" style="--lw:' + LW + 'px;padding-top:26px"><div class="tl-head">' + head + '</div><div class="tl-rows">' + grid + body +
+  const bkRows = bks.map(b => {
+    const a = new Date(b.start).getTime(), z = new Date(b.end).getTime(), l = pct(a), w = Math.max(pct(z) - l, 0.015);
+    const act = b.status === 'active', done = b.status === 'ended';
+    const name = act ? '<span class="bkdots">' + bkDots(b) + '</span>' : '<span>' + esc(b.label) + '</span>';
+    const lab = act ? (w > 0.2 ? b.lit + '/' + b.members.length + ' · do ' + fmtT(z) : '') : (w > 0.42 ? fmtT(a) + '–' + fmtT(z) : w > 0.21 ? fmtT(a) : '');
+    return '<div class="tl-row tl-grp" data-bk="' + b.id + '"><div class="tl-name">' + name + '</div><div class="tl-track"><div class="tl-bar ' + (act ? 'grp-act' : done ? 'done' : 'grp-plan') + (b.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%">' + lab + '</div></div></div>';
+  }).join('');
+  return '<div class="tl" style="--lw:' + LW + 'px;padding-top:26px"><div class="tl-head">' + head + '</div><div class="tl-rows">' + grid + bkRows + body +
     '<div class="tl-now" data-t="' + fmtT(now) + '" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + pct(now) + ')"></div></div></div>';
 }
 
@@ -1170,11 +1597,16 @@ function drawTraffic(sh, T, tab, day) {
 
 function openCheckin() {
   const d = S.st.durations, now = Date.now();
+  if (isPend() && !S.st.freeAvailable && !okSt(S.st.me.status)) { toast('Na tréning potrebuješ aktívne členstvo – predĺž si ho 👇', 4000); return renew(); }
+  const bkNow = ((S.st.bookings && S.st.bookings.list) || []).find(b => b.mine && (b.status === 'active' || (b.status === 'planned' && new Date(b.start).getTime() - now <= 30 * 60000)));
   const opt = (lv, ic, name, min) => '<button class="lvl" data-lv="' + lv + '"><div class="ic">' + ic + '</div><div class="grow"><b>' + name + '</b><span class="sub">~' + dur(min) + ' · do ' + fmtT(now + min * 60000) + '</span></div></button>';
   const me = S.st.me, exp = me.status === 'expired' || me.status === 'none';
   const warn = S.st.pending ? '' : S.st.freeAvailable ? '<div class="banner info"><div style="font-size:20px">🎁</div><div class="grow"><b>Prvý tréning máš zdarma!</b><br>Na ďalší si aktivuj členstvo.</div></div>' : exp ? '<div class="banner err"><div style="font-size:20px">❗</div><div class="grow"><b>Tvoje členstvo vypršalo' + (me.validUntil ? ' ' + fmtD(me.validUntil) : '') + '.</b><br>Pred ďalším tréningom si ho prosím obnov.</div><button class="btn sm acc" onclick="__renew()">Obnoviť</button></div>'
     : me.status === 'due' ? '<div class="banner warn"><div style="font-size:20px">⏳</div><div class="grow">Tvoje členstvo onedlho vyprší (' + fmtD(me.validUntil) + '). Než ti skončí, môžeš si ho predĺžiť.</div><button class="btn sm acc" onclick="__renew()">Predĺžiť</button></div>' : '';
+  const crowd = activeKeys().length;
   const sh = sheet('<h3 style="font-size:20px">Ako dlho ideš cvičiť?</h3><p class="sub" style="margin:0 0 14px">Ostatní dostanú notifikáciu, že si prišiel. 5 minút pred koncom ti pripomenieme, aby si si prípadne predĺžil.</p>' + warn +
+    (bkNow ? '<div class="banner info"><div style="font-size:20px">📅</div><div class="grow">Máš rezervovaný tréning <b>' + esc(bkNow.label) + '</b> (' + fmtT(new Date(bkNow.start).getTime()) + '–' + fmtT(new Date(bkNow.end).getTime()) + ') – automaticky ťa doň zaradíme.</div></div>' : '') +
+    (crowd >= 6 ? '<div class="banner warn"><div style="font-size:20px">👥</div><div class="grow">V gyme je už <b>' + crowd + ' ľudí</b>. Môžeš prísť, len buďte k sebe tolerantní 🙏</div></div>' : '') +
     opt('short', '⚡', 'Krátko', d.short) + opt('medium', '🔥', 'Stredne', d.medium) + opt('long', '🦍', 'Dlhšie', d.long) +
     '<button class="btn ghost block" onclick="__close()">Zrušiť</button>');
   sh.querySelectorAll('[data-lv]').forEach(b => b.onclick = async () => {
@@ -1406,6 +1838,7 @@ function pushStatus() {
 }
 const NOTIF_LABELS = [
   ['checkin', '💪 Niekto začal cvičiť', 'keď sa niekto prihlási na tréning'],
+  ['booking', '📅 Nové rezervácie', 'keď si niekto rezervuje gym alebo sa tréning zruší'],
   ['ending', '⏰ Koniec môjho tréningu', '5 minút pred koncom – možnosť predĺžiť'],
   ['expiring', '⏳ Členstvo čoskoro vyprší', 'pár dní pred koncom'],
   ['expired', '❗ Členstvo vypršalo', 'v deň konca a deň po ňom'],
@@ -1485,6 +1918,7 @@ function drawAdmin(openId) {
   $('#app').innerHTML = '<div class="wrap">' + demoBar() + '<div class="top"><h1>Admin</h1><span class="sub">' + activeMembers.length + ' aktívnych členov</span></div>' +
     '<div class="grid2" style="margin-bottom:12px"><div class="stat"><b>' + money(ad.balance) + '</b><span>stav účtu</span></div><div class="stat"><b style="color:' + (pend.length ? 'var(--amb)' : 'inherit') + '">' + pend.length + '</b><span>platby na potvrdenie</span></div></div>' +
 
+    '<button class="ysban" id="ysOpen" style="margin-bottom:12px"><div class="ysban-t">📊 Štatistiky gymu</div><div class="sub small">Ročný prehľad tréningov, členov a príjmov · export do PDF</div></button>' +
     (function () {
       const regs = ad.members.filter(m => m.mstatus === 'pending' && m.active);
       return sec('reg', '🆕 Nové registrácie' + (regs.length ? ' <span class="badge">' + regs.length + '</span>' : ''), regs.length ? regs.map(m =>
@@ -1533,6 +1967,7 @@ function drawAdmin(openId) {
 
   if (opened) { const d = document.getElementById(opened); if (d) d.open = true; }
   // bindings
+  $('#ysOpen').onclick = () => openYearStats();
   document.querySelectorAll('[data-rok]').forEach(b => b.onclick = async () => { busy(b, true); try { await api('approveMember', { memberId: b.dataset.rok }); toast('Prijatý ✓ Členovi prišla notifikácia'); await afterAdmin('reg'); } catch (e) { busy(b, false); } });
   document.querySelectorAll('[data-rrej]').forEach(b => b.onclick = async () => { if (!await ask('Zamietnuť registráciu? Účet sa označí ako neaktívny a člen bude odhlásený.', 'Zamietnuť', true)) return; await api('rejectMember', { memberId: b.dataset.rrej }); toast('Zamietnuté'); await afterAdmin('reg'); });
   document.querySelectorAll('[data-start]').forEach(i => i.onchange = () => { const t = document.querySelector('[data-to="' + i.dataset.start + '"]'); if (t && i.value) t.textContent = fmtD(addMonths(i.value, +i.dataset.m)); });
