@@ -16,8 +16,8 @@
 <script>
 /* ======== NASTAVENIA – vyplň po nasadení (viď NÁVOD) ======== */
 window.APP_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycby_4gotGsWB4wVpZp29Kp403hqINaYv0bf74yXP2N6bGzGH5OPwo6wqXxYCi3hdxJZ6/exec',
-  ONESIGNAL_APP_ID: '1a177e5d-54fe-4cb1-9468-6cfb7fef967c',
+  API_URL: 'https://script.google.com/macros/s/AKfycby_4gotGsWB4wVpZp29Kp403hqINaYv0bf74yXP2N6bGzGH5OPwo6wqXxYCi3hdxJZ6/exec',            // URL webovej aplikácie z Apps Script (končí na /exec)
+  ONESIGNAL_APP_ID: '1a177e5d-54fe-4cb1-9468-6cfb7fef967c',   // App ID z OneSignal
 };
 </script>
 
@@ -222,8 +222,11 @@ body.stale::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-in
 .tl-grp{cursor:pointer}
 .tl-grp .tl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl-cal{font-size:12px;margin-right:2px}
-.tl-bar.grp-plan{background:repeating-linear-gradient(135deg,#4a4b52,#4a4b52 6px,#43444b 6px,#43444b 12px);color:#e6e6ea;box-shadow:none}
-.tl-bar.grp-act{background:linear-gradient(90deg,#ff2424,#d0000f);box-shadow:0 0 10px rgba(255,36,36,.4)}
+.tl-bar.grp{background:#25262b;color:#e6e6ea;border:1.5px solid #ff2424;box-shadow:0 0 9px rgba(255,36,36,.45),inset 0 0 8px rgba(255,36,36,.12);padding:0 6px}
+.tl-bar.grp-act{box-shadow:0 0 12px rgba(255,36,36,.65),inset 0 0 10px rgba(255,36,36,.18)}
+.tl-bar.grp-done{border-color:#5a2a2d;box-shadow:none;color:var(--mut)}
+.tl-dots{flex-wrap:nowrap;gap:4px;overflow:hidden}
+.tl-dots .bkdot{flex:none;width:8px;height:8px}
 .bkdots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
 .bkdot{width:9px;height:9px;border-radius:50%;background:#5a5b62;display:inline-block}
 .bkdot.on{background:#ff2424;box-shadow:0 0 5px 1px rgba(255,36,36,.6)}
@@ -1456,9 +1459,14 @@ function timeline() {
   bks.forEach(b => {
     const a = new Date(b.start).getTime(), z = new Date(b.end).getTime(), l = pct(a), w = Math.max(pct(z) - l, 0.004);
     const act = b.status === 'active', done = b.status === 'ended';
-    names.push('<div class="tl-name tl-grp" data-bk="' + b.id + '">' + (act ? '<span class="bkdots">' + bkDots(b) + '</span>' : '<span>' + esc(b.label) + '</span>') + '</div>');
-    const lab = act ? lbl(a, z, b.lit + '/' + b.members.length + ' · do ' + fmtT(z), b.lit + '/' + b.members.length) : lbl(a, z, fmtT(a) + '–' + fmtT(z), fmtT(a));
-    tracks.push('<div class="tl-track tl-grp" data-bk="' + b.id + '"><div class="tl-bar ' + (act ? 'grp-act' : done ? 'done' : 'grp-plan') + (b.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%">' + lab + '</div></div>');
+    names.push('<div class="tl-name tl-grp" data-bk="' + b.id + '"><span>' + esc(b.label) + '</span></div>');
+    let lab;
+    if (act) {   // bodky členov – menšia skupina (aktívni / neaktívni) ide prvá, aby bola vidieť aj pri úzkom obdĺžniku
+      const on = b.members.filter(m => m.lit), off = b.members.filter(m => !m.lit);
+      const ord = on.length <= off.length ? on.concat(off) : off.concat(on);
+      lab = '<span class="bkdots tl-dots">' + ord.map(m => '<i class="bkdot' + (m.lit ? ' on' : '') + '"></i>').join('') + '</span>';
+    } else lab = lbl(a, z, fmtT(a) + '–' + fmtT(z), fmtT(a));
+    tracks.push('<div class="tl-track tl-grp" data-bk="' + b.id + '"><div class="tl-bar grp' + (act ? ' grp-act' : done ? ' grp-done' : ' grp-plan') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%" title="' + fmtT(a) + '–' + fmtT(z) + '">' + lab + '</div></div>');
   });
   rows.forEach(r => {
     const m = memberByKey(r.key);
