@@ -116,6 +116,16 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px)}
 .tl-now{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6);z-index:3;border-radius:2px}
 .tl-now::before{content:attr(data-t);position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px}
 .tl-empty{padding:22px 6px;text-align:center;color:var(--mut)}
+.tl2{display:flex;padding:10px 0 8px 10px}
+.tl2 .tl-names{flex:0 0 var(--lw);z-index:2}
+.tl2 .tl-hsp{height:26px}
+.tl2 .tl-name{height:38px;display:flex;align-items:center;gap:6px;width:auto;padding-right:6px}
+.tl2 .tl-sc{flex:1;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding-right:10px}
+.tl2 .tl-sc::-webkit-scrollbar{display:none}
+.tl2 .tl-in{position:relative;min-width:100%}
+.tl2 .tl-head{margin-left:0;height:26px;padding-top:4px;box-sizing:border-box}
+.tl2 .tl-track{height:38px;flex:none;position:relative}
+.tl2 .tl-rows{position:relative}
 /* sheet */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
 .sheet{background:var(--card);border:1px solid var(--line);border-bottom:0;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + var(--safe-b));animation:up .2s ease-out}
@@ -162,6 +172,8 @@ details.sec>.body{padding:0 14px 14px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .poster{display:none}
+body.stale::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:200;background:linear-gradient(90deg,transparent,#ff2424,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:stl 1s linear infinite}
+@keyframes stl{from{background-position:-50% 0}to{background-position:150% 0}}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.statrow .statbtn{margin:0;padding:9px 4px;gap:4px;font-size:12.5px;justify-content:center;width:100%;min-width:0;white-space:nowrap}.statrow .statbtn svg{width:15px;height:15px;flex:0 0 auto}
 .bkr.hist{background:#4a4b52;color:#f0f0f3;overflow:visible}
 .bkr.hist .bkt,.bkr.act .bkt{overflow:visible;text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -513,7 +525,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
              set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
              del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
-const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), wantJoin: /[?&]join/.test(location.search), wantBk: (location.search.match(/[?&]bk=([\w-]+)/) || [])[1], wantBkA: (location.search.match(/[?&]a=(r10|r0)/) || [])[1], push: { ready: false, on: false } };
+const S = { token: LS.get('ug_token'), st: null, ad: null, all: null, allAt: 0, tab: 'home', memSort: 'status', memDir: 1, memQ: '', av: {}, avVer: null, feed: null, feedVer: null, open: {}, prs: null, prVer: null, wantCheckin: /[?&]checkin/.test(location.search), wantJoin: /[?&]join/.test(location.search), wantArch: /[?&]archive=1/.test(location.search), wantBk: (location.search.match(/[?&]bk=([\w-]+)/) || [])[1], wantBkA: (location.search.match(/[?&]a=(r10|r0)/) || [])[1], push: { ready: false, on: false } };
 
 /* ---------- utils ---------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -652,7 +664,7 @@ function renderLogin(msg) {
 }
 
 function logout(expired) {
-  S.token = null; S.st = null; S.ad = null; S.all = null; LS.del('ug_token');
+  S.token = null; S.st = null; S.ad = null; S.all = null; LS.del('ug_token'); LS.del('ug_cache');
   try { if (window.OneSignalDeferred) OneSignalDeferred.push(os => os.logout()); } catch (e) {}
   closeSheet();
   if (expired === 'inactive') return renderInactive();
@@ -669,13 +681,27 @@ function renderInactive() {
 async function boot() {
   if (S.wantJoin) { S.wantJoin = false; return renderJoin(); }
   if (!S.token) return renderLogin();
-  $('#app').innerHTML = '<div class="spin-page">' + spin(true) + '</div>';
-  try { await refresh(true); } catch (e) { if (e.message !== 'AUTH') $('#app').innerHTML = '<div class="wrap center" style="margin-top:30vh"><p>Nepodarilo sa načítať dáta.</p><button class="btn acc" onclick="location.reload()">Skúsiť znova</button></div>'; return; }
+  const cached = loadCache();
+  if (cached) {
+    $('#nav').classList.remove('hide'); $('#navAdmin').classList.toggle('hide', S.st.me.role !== 'admin');
+    go(S.tab); document.body.classList.add('stale');
+    try { await refresh(true); } catch (e) { document.body.classList.remove('stale'); if (e.message !== 'AUTH') toast('Si offline – zobrazujem posledné uložené údaje', 4000); return; }
+    document.body.classList.remove('stale');
+    if (!$('#ov') && !document.getElementById('bkp') && !document.getElementById('hist') && !document.getElementById('ys')) go(S.tab);
+  } else {
+    $('#app').innerHTML = '<div class="spin-page">' + spin(true) + '</div>';
+    try { await refresh(true); } catch (e) { if (e.message !== 'AUTH') $('#app').innerHTML = '<div class="wrap center" style="margin-top:30vh"><p>Nepodarilo sa načítať dáta.</p><button class="btn acc" onclick="location.reload()">Skúsiť znova</button></div>'; return; }
+  }
   $('#nav').classList.remove('hide');
   $('#navAdmin').classList.toggle('hide', S.st.me.role !== 'admin');
   initPush();
   go(S.tab);
   const afterPopups = () => {
+    if (S.wantArch) {
+      S.wantArch = false; history.replaceState(null, '', location.pathname);
+      if (S.st.me.role === 'admin') { go('admin'); openArchive(); }
+      return;
+    }
     if (S.wantBk) {
       const id = S.wantBk, a = S.wantBkA; S.wantBk = null;
       history.replaceState(null, '', location.pathname);
@@ -987,6 +1013,41 @@ function openDayPicker() {
 }
 window.openHistory = openHistory;
 
+/* ---------- ARCHIVÁCIA (admin) ---------- */
+async function openArchive() {
+  const sh = sheet('<h3 style="font-size:20px">📦 Archivácia záznamov</h3>' + spinBlock());
+  let r; try { r = await api('archiveInfo', null, true); } catch (e) { return closeSheet(); }
+  const cut = new Date(r.cutoff), last = r.last || {};
+  const lastHtml = last.at ? '<div class="card" style="background:var(--card2);margin-top:10px"><div class="sub small">Posledná archivácia ' + new Date(last.at).toLocaleDateString('sk-SK') + ' · ' + last.sessions + ' tréningov</div>' +
+    '<div class="grid2" style="margin-top:8px"><a class="btn ghost sm" href="' + esc(last.xlsx) + '" target="_blank" rel="noopener">⬇️ Stiahnuť .xlsx</a><a class="btn ghost sm" href="' + esc(last.url) + '" target="_blank" rel="noopener">Otvoriť v Sheets</a></div></div>' : '';
+  sh.innerHTML = '<div class="grabz"><div class="grab"></div></div><h3 style="font-size:20px">📦 Archivácia záznamov</h3>' +
+    '<p class="sub" style="margin:0 0 10px">Jednotlivé tréningy a ukončené rezervácie staršie ako <b style="color:var(--tx)">' + cut.toLocaleDateString('sk-SK') + '</b> sa presunú do samostatného súboru v tvojom Google Drive. Appka bude rýchlejšia a <b style="color:var(--tx)">štatistiky ostanú</b> (ročný prehľad, počty tréningov, gym bros, série).</p>' +
+    '<div class="ygrid2 tight" style="margin:10px 0"><div class="ybig"><b>' + r.sessions + '</b><span>tréningov na archiváciu</span></div><div class="ybig"><b>' + (r.total - r.sessions) + '</b><span>ostane v appke</span></div></div>' +
+    (r.sessions || r.bookings ? '<button class="big-cta" id="archGo">📦 Archivovať ' + r.sessions + ' tréningov<small>vytvorí súbor, ktorý si stiahneš</small></button>' :
+      '<div class="banner info"><div>✅</div><div class="grow">Momentálne nie je čo archivovať. Appka ti v januári pošle notifikáciu.</div></div>') +
+    lastHtml + '<p class="sub small" style="margin-top:10px">Súbor má 3 hárky: <b>Treningy</b> (rovnaké stĺpce ako databáza – dajú sa kedykoľvek skopírovať späť), <b>Rezervacie</b> a <b>Statistiky</b> (súhrn po členoch, dňoch a hodinách).</p>' +
+    '<button class="btn ghost block" onclick="__close()">Zavrieť</button>';
+  const go = sh.querySelector('#archGo');
+  if (go) go.onclick = async () => {
+    if (!await ask('Archivovať ' + r.sessions + ' starých tréningov? Z databázy sa presunú do nového súboru.', 'Archivovať')) return openArchive();
+    const s2 = sheet('<h3 style="font-size:20px">📦 Archivujem…</h3><p class="sub">Vytváram súbor a ukladám štatistiky. Môže to trvať pol minúty.</p>' + spinBlock());
+    s2.parentNode.dataset.lock = '1';
+    try {
+      const x = await api('archiveRun');
+      const y = new Date().getFullYear() - 1;
+      s2.parentNode.dataset.lock = '';
+      s2.innerHTML = '<div class="grabz"><div class="grab"></div></div><div class="memmodal"><div class="ic">✅</div><h3 style="font-size:21px;margin:6px 0">Hotovo!</h3><p class="sub">Archivovaných ' + x.sessions + ' tréningov' + (x.bookings ? ' a ' + x.bookings + ' rezervácií' : '') + '.<br>Súbor „' + esc(x.name) + '“ je v tvojom Google Drive.</p></div>' +
+        '<a class="btn acc block" href="' + esc(x.xlsx) + '" target="_blank" rel="noopener" style="margin-top:8px">⬇️ Stiahnuť ako Excel (.xlsx)</a>' +
+        '<a class="btn ghost block" href="' + esc(x.url) + '" target="_blank" rel="noopener" style="margin-top:8px">Otvoriť v Google Sheets</a>' +
+        '<button class="btn ghost block" id="archYs" style="margin-top:8px">📊 Ročné štatistiky ' + y + '</button>' +
+        '<button class="btn ghost block" onclick="__close()" style="margin-top:8px">Zavrieť</button>';
+      s2.querySelector('#archYs').onclick = () => { closeSheet(); openYearStats(y); };
+      S.all = null;
+    } catch (e) { closeSheet(); }
+  };
+}
+window.openArchive = openArchive;
+
 /* ---------- ROČNÉ ŠTATISTIKY (admin) ---------- */
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const YWD = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
@@ -1027,7 +1088,7 @@ function yearHtml(r) {
   const years = r.years.map(y => '<option' + (y === r.year ? ' selected' : '') + '>' + y + '</option>').join('');
   return '<div class="ys-bar ys-noprint"><button class="btn ghost sm" id="ysx">✕</button><select id="ysy">' + years + '</select><button class="btn acc sm" id="yspdf">⬇️ Export PDF</button></div>' +
     '<div class="ys-in">' +
-    '<header class="yhead"><img src="logo.png" alt="Underground Gym"><div class="yyear">' + r.year + '</div><div class="ysub">Rok v Underground Gyme v číslach</div></header>' +
+    '<header class="yhead"><img src="logo.png" alt="Underground Gym"><div class="yyear">' + r.year + '</div><div class="ysub">Rok v Underground Gyme v číslach' + (r.archived ? ' · uložený prehľad' : '') + '</div></header>' +
     '<div class="ygrid4">' + big(t.sessions.toLocaleString('sk-SK'), 'tréningov') + big(n(t.hours), 'hodín v gyme') + big(t.members, 'cvičiacich členov') + big(t.days, 'dní s tréningom', 'z ' + (r.year === String(new Date().getFullYear()) ? 'doterajších dní roka' : 'roka')) + '</div>' +
     '<div class="ygrid4">' + big(t.avgMin + ' min', 'priemerný tréning') + big(n(t.perMember), 'tréningov na člena') + big(t.newMembers, 'nových členov') + big(t.activeNow, 'aktívnych členstiev teraz') + '</div>' +
     card('📅 Tréningy po mesiacoch', bars(r.months.map(m => m.sessions), MONTHS, maxM, v => v)) +
@@ -1219,11 +1280,34 @@ function openRulesEditor(html) {
 }
 
 async function refresh(first) {
-  const st = await api('state', null, !first);
-  S.st = st;
+  if (S.avVer === null) { try { const c = JSON.parse(LS.get('ug_av') || 'null'); if (c) { S.av = c.avatars; S.avVer = c.ver; } } catch (e) {} }
+  const st = await api('state', { feedVer: S.feed ? S.feedVer : '-', avVer: S.avVer === null ? '-' : S.avVer }, !first);
+  if (st.feedData) { S.feed = st.feedData; S.feedVer = st.feedVer; initReadSet(); delete st.feedData; }
+  if (st.avData) { S.av = st.avData; S.avVer = st.avVer; LS.set('ug_av', JSON.stringify({ ver: st.avVer, avatars: S.av })); delete st.avData; }
+  S.st = st; S.stFresh = true;
   updateBadges();
+  try { LS.set('ug_cache', JSON.stringify({ tok: String(S.token).slice(-10), at: Date.now(), st: st, feed: S.feed, feedVer: S.feedVer })); } catch (e) {}
   await Promise.all([syncAvatars(st.avVer), syncFeed(st.feedVer), S.prs || S.tab === 'prs' ? syncPrs(st.prVer) : null]).catch(() => {});
   return st;
+}
+// optimistická zmena: hneď prekreslí, polling ju medzitým neprepíše; pri chybe vráti späť
+function optimistic(fn) {
+  S.busyOps = (S.busyOps || 0) + 1; fn();
+  return () => { S.busyOps = Math.max(0, S.busyOps - 1); refresh().then(() => { if (S.tab === 'home' && !$('#ov')) renderHome(); }).catch(() => { if (S.tab === 'home') renderHome(); }); };
+}
+async function refreshAfter() {
+  try { await refresh(); } finally { S.busyOps = Math.max(0, (S.busyOps || 0) - 1); }
+  if (S.tab === 'home' && !$('#ov')) renderHome();
+}
+function loadCache() {
+  try {
+    const c = JSON.parse(LS.get('ug_cache') || 'null');
+    if (!c || c.tok !== String(S.token).slice(-10) || Date.now() - c.at > 7 * 864e5) return false;
+    S.st = c.st; S.stFresh = false;
+    if (c.feed) { S.feed = c.feed; S.feedVer = c.feedVer; initReadSet(); }
+    const a = JSON.parse(LS.get('ug_av') || 'null'); if (a) { S.av = a.avatars; S.avVer = a.ver; }
+    return true;
+  } catch (e) { return false; }
 }
 async function syncAvatars(v) {
   if (S.avVer === v) return;
@@ -1312,11 +1396,22 @@ function renderHome() {
   const ts = $('#tstat'); if (ts) ts.onclick = openTraffic;
   const tb = $('#tbk'); if (tb) tb.onclick = () => openBookings(0);
   const th = $('#thist'); if (th) th.onclick = openHistory;
-  document.querySelectorAll('.tl-row[data-bk]').forEach(r => r.onclick = () => openBooking(r.dataset.bk));
+  document.querySelectorAll('.tl-grp[data-bk]').forEach(r => r.onclick = () => openBooking(r.dataset.bk));
+  const tsc = $('#tlsc'); if (tsc) { tsc.scrollLeft = Date.now() - (S.tlScrollAt || 0) < 90000 ? S.tlScroll || 0 : 0; tsc.onscroll = () => { S.tlScroll = tsc.scrollLeft; S.tlScrollAt = Date.now(); }; }
   const lockedToast = () => toast('🔒 Dostupné po schválení registrácie');
   $('#hcmp').onclick = isPend() ? lockedToast : openComplaint; $('#hwa').onclick = isPend() ? lockedToast : openWhatsApp; $('#hrules').onclick = () => openRules(false);
-  const ext = $('#ext'); if (ext) ext.onclick = async () => { busy(ext, true); try { await api('extendSession', { minutes: 30 }); await refresh(); toast('Predĺžené o 30 min'); renderHome(); } catch (e) { busy(ext, false); } };
-  const endb = $('#endb'); if (endb) endb.onclick = async () => { busy(endb, true); try { await api('endSession'); await refresh(); S.all = null; toast('Dobrá práca! 💪'); renderHome(); } catch (e) { busy(endb, false); } };
+  const ext = $('#ext'); if (ext) ext.onclick = async () => {
+    const m = S.st.sessions.find(x => x.id === S.st.myActive); if (!m) return;
+    const old = m.end, undo = optimistic(() => { m.end = new Date(new Date(m.end).getTime() + 30 * 60000).toISOString(); });
+    renderHome(); toast('Predĺžené o 30 min');
+    try { await api('extendSession', { minutes: 30 }); await refreshAfter(); } catch (e) { m.end = old; undo(); }
+  };
+  const endb = $('#endb'); if (endb) endb.onclick = async () => {
+    const m = S.st.sessions.find(x => x.id === S.st.myActive); if (!m) return;
+    const old = { end: m.end, a: S.st.myActive }, undo = optimistic(() => { m.ended = true; m.end = new Date().toISOString(); S.st.myActive = null; });
+    renderHome(); toast('Dobrá práca! 💪');
+    try { await api('endSession'); S.all = null; await refreshAfter(); } catch (e) { m.ended = false; m.end = old.end; S.st.myActive = old.a; undo(); }
+  };
   bindFeed();
 }
 
@@ -1328,7 +1423,9 @@ function activeKeys() {
 
 function timeline() {
   const now = Date.now();
-  const ws = now - 75 * 60000, we = now + 165 * 60000, span = we - ws;
+  const VIS = 240 * 60000;                       // viditeľné okno = 4 hodiny
+  const eod = new Date(now); eod.setHours(24, 0, 0, 0);
+  const ws = now - 75 * 60000, we = Math.max(now + 165 * 60000, eod.getTime()), span = we - ws;
   const HIDE_AFTER = 60 * 60000;   // kto skončil pred viac ako hodinou, zmizne
   const groups = {};
   S.st.sessions.forEach(s => {
@@ -1341,37 +1438,42 @@ function timeline() {
     const bars = groups[k].sort((x, y) => x.a - y.a);
     return { key: k, bars: bars, active: bars.some(x => !x.s.ended), first: bars[0].a, mine: bars.some(x => x.s.mine) };
   }).sort((x, y) => (y.active - x.active) || (x.first - y.first));
-  const bks = ((S.st.bookings && S.st.bookings.list) || []).filter(b => b.status !== 'cancelled' && new Date(b.end).getTime() > now - HIDE_AFTER && new Date(b.start).getTime() < we - 20 * 60000)
+  const bks = ((S.st.bookings && S.st.bookings.list) || []).filter(b => b.status !== 'cancelled' && new Date(b.end).getTime() > now - HIDE_AFTER && new Date(b.start).getTime() < we)
     .sort((x, y) => (y.status === 'active') - (x.status === 'active') || (new Date(x.start) - new Date(y.start)));
   const pct = t => Math.max(0, Math.min(1, (t - ws) / span));
-  const LW = 96;
+  const LW = 96, IW = span / VIS * 100;
+  if (!rows.length && !bks.length && isPend()) return '';
+  if (!rows.length && !bks.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
   let head = '', grid = '';
   const h0 = new Date(ws); h0.setMinutes(0, 0, 0);
   for (let t = h0.getTime() + 3600000; t < we; t += 3600000) {
-    const p = pct(t); if (p <= 0.03 || p >= 0.97) continue;
-    if (Math.abs(p - pct(now)) > 0.09) head += '<span style="left:' + (p * 100) + '%">' + fmtT(t) + '</span>';
-    grid += '<div class="tl-grid" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + p + ')"></div>';
+    const p = pct(t); if (p <= 0.005 || p >= 0.995) continue;
+    if (Math.abs(t - now) > 22 * 60000) head += '<span style="left:' + (p * 100) + '%">' + fmtT(t) + '</span>';
+    grid += '<div class="tl-grid" style="left:' + (p * 100) + '%"></div>';
   }
-  if (!rows.length && !bks.length && isPend()) return '';
-  if (!rows.length && !bks.length) return '<div class="tl" style="--lw:' + LW + 'px"><div class="tl-empty">🌙 Nikto práve necvičí.<br><span class="small">Keď sa niekto prihlási, uvidíš ho tu.</span></div></div>';
-  const body = rows.map(r => {
-    const m = memberByKey(r.key);
-    const bars = r.bars.map(x => {
-      const l = pct(x.a), rr = pct(x.b), w = Math.max(rr - l, 0.015);
-      const lab = (w > 0.42 ? fmtT(x.a) + '–' + fmtT(x.b) : w > 0.21 ? (x.s.ended ? fmtT(x.a) : 'do ' + fmtT(x.b)) : '');
-      return '<div class="tl-bar' + (x.s.ended ? ' done' : '') + (x.s.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%" title="' + fmtT(x.a) + '–' + fmtT(x.b) + '">' + lab + '</div>';
-    }).join('');
-    return '<div class="tl-row"><div class="tl-name" title="' + esc(m.name) + '">' + avHtml(r.key, m.name, 'xs') + '<span>' + esc(m.name) + '</span></div><div class="tl-track">' + bars + '</div></div>';
-  }).join('');
-  const bkRows = bks.map(b => {
-    const a = new Date(b.start).getTime(), z = new Date(b.end).getTime(), l = pct(a), w = Math.max(pct(z) - l, 0.015);
+  const lbl = (a, b, full, short) => { const m = (b - a) / 60000; return m >= 100 ? full : m >= 50 ? short : ''; };
+  const names = [], tracks = [];
+  bks.forEach(b => {
+    const a = new Date(b.start).getTime(), z = new Date(b.end).getTime(), l = pct(a), w = Math.max(pct(z) - l, 0.004);
     const act = b.status === 'active', done = b.status === 'ended';
-    const name = act ? '<span class="bkdots">' + bkDots(b) + '</span>' : '<span>' + esc(b.label) + '</span>';
-    const lab = act ? (w > 0.2 ? b.lit + '/' + b.members.length + ' · do ' + fmtT(z) : '') : (w > 0.42 ? fmtT(a) + '–' + fmtT(z) : w > 0.21 ? fmtT(a) : '');
-    return '<div class="tl-row tl-grp" data-bk="' + b.id + '"><div class="tl-name">' + name + '</div><div class="tl-track"><div class="tl-bar ' + (act ? 'grp-act' : done ? 'done' : 'grp-plan') + (b.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%">' + lab + '</div></div></div>';
-  }).join('');
-  return '<div class="tl" style="--lw:' + LW + 'px;padding-top:26px"><div class="tl-head">' + head + '</div><div class="tl-rows">' + grid + bkRows + body +
-    '<div class="tl-now" data-t="' + fmtT(now) + '" style="left:calc(' + LW + 'px + (100% - ' + LW + 'px) * ' + pct(now) + ')"></div></div></div>';
+    names.push('<div class="tl-name tl-grp" data-bk="' + b.id + '">' + (act ? '<span class="bkdots">' + bkDots(b) + '</span>' : '<span>' + esc(b.label) + '</span>') + '</div>');
+    const lab = act ? lbl(a, z, b.lit + '/' + b.members.length + ' · do ' + fmtT(z), b.lit + '/' + b.members.length) : lbl(a, z, fmtT(a) + '–' + fmtT(z), fmtT(a));
+    tracks.push('<div class="tl-track tl-grp" data-bk="' + b.id + '"><div class="tl-bar ' + (act ? 'grp-act' : done ? 'done' : 'grp-plan') + (b.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%">' + lab + '</div></div>');
+  });
+  rows.forEach(r => {
+    const m = memberByKey(r.key);
+    names.push('<div class="tl-name" title="' + esc(m.name) + '">' + avHtml(r.key, m.name, 'xs') + '<span>' + esc(m.name) + '</span></div>');
+    tracks.push('<div class="tl-track">' + r.bars.map(x => {
+      const l = pct(x.a), w = Math.max(pct(x.b) - l, 0.004);
+      const lab = lbl(x.a, x.b, fmtT(x.a) + '–' + fmtT(x.b), x.s.ended ? fmtT(x.a) : 'do ' + fmtT(x.b));
+      return '<div class="tl-bar' + (x.s.ended ? ' done' : '') + (x.s.mine ? ' mine' : '') + '" style="left:' + (l * 100) + '%;width:' + (w * 100) + '%" title="' + fmtT(x.a) + '–' + fmtT(x.b) + '">' + lab + '</div>';
+    }).join('') + '</div>');
+  });
+  const more = bks.filter(b => b.status === 'planned' && new Date(b.start).getTime() > now + 165 * 60000).length;
+  return '<div class="tl tl2" style="--lw:' + LW + 'px"><div class="tl-names"><div class="tl-hsp"></div>' + names.join('') + '</div>' +
+    '<div class="tl-sc" id="tlsc"><div class="tl-in" style="width:' + IW + '%"><div class="tl-head">' + head + '</div><div class="tl-rows">' + grid + tracks.join('') +
+    '<div class="tl-now" data-t="' + fmtT(now) + '" style="left:' + (pct(now) * 100) + '%"></div></div></div></div></div>' +
+    (more ? '<p class="sub small center" style="margin:6px 0 0">👉 Posuň os doprava – dnes je naplánovaných ešte ' + more + ' ' + (more === 1 ? 'tréning' : more < 5 ? 'tréningy' : 'tréningov') + '</p>' : '');
 }
 
 /* ---------- FEED ---------- */
@@ -1464,9 +1566,16 @@ function bindFeed() {
 async function doVote(postId, opt, btn) {
   const p = S.feed.find(x => x.id === postId);
   if (p && p.poll && opt !== null && p.poll.mine === opt) return;
-  if (btn) btn.style.opacity = .6;
-  try { await api('vote', { postId: postId, option: opt }); await refresh(); if (S.tab === 'home' && !$('#ov')) renderHome(); }
-  catch (e) { if (btn) btn.style.opacity = 1; }
+  const pl = p && p.poll, snap = pl ? JSON.stringify(pl) : null;
+  const undo = optimistic(() => {
+    if (!pl) return;
+    if (pl.mine !== null && pl.mine !== undefined) { pl.counts[pl.mine] = Math.max(0, (pl.counts[pl.mine] || 0) - 1); pl.total--; }
+    if (opt !== null) { pl.counts[opt] = (pl.counts[opt] || 0) + 1; pl.total++; }
+    pl.mine = opt;
+  });
+  if (S.tab === 'home' && !$('#ov')) renderHome();
+  try { await api('vote', { postId: postId, option: opt }); await refreshAfter(); }
+  catch (e) { if (pl && snap) p.poll = JSON.parse(snap); undo(); }
 }
 
 function openEditor(post) {
@@ -1779,13 +1888,17 @@ function openCheckin() {
     opt('short', '⚡', 'Krátko', d.short) + opt('medium', '🔥', 'Stredne', d.medium) + opt('long', '🦍', 'Dlhšie', d.long) +
     '<button class="btn ghost block" onclick="__close()">Zrušiť</button>');
   sh.querySelectorAll('[data-lv]').forEach(b => b.onclick = async () => {
-    sh.querySelectorAll('[data-lv]').forEach(x => x.disabled = true); b.style.borderColor = 'var(--acc)';
+    const lv = b.dataset.lv, mins = +(d[lv] || 60), t = Date.now();
+    // okamžite ukážeme, že cvičíš – server to potvrdí na pozadí
+    const tmp = { id: 'tmp' + t, key: S.st.me.key, start: new Date(t).toISOString(), end: new Date(t + mins * 60000).toISOString(), ended: false, level: lv, mine: true, bk: '', tmp: true };
+    const undo = optimistic(() => { S.st.sessions.push(tmp); S.st.myActive = tmp.id; });
+    closeSheet(); if (S.tab === 'home') renderHome(); else go('home');
+    toast('Prihlásený 💪 posielam ostatným…', 1500);
     try {
-      const r = await api('checkin', { level: b.dataset.lv });
-      closeSheet(); await refresh(); S.all = null;
+      const r = await api('checkin', { level: lv });
+      await refreshAfter(); S.all = null;
       toast(r.already ? 'Už si prihlásený na tréning' : (r.warn ? (r.warn.indexOf('🎁') === 0 ? '' : '⚠️ ') + r.warn : 'Prihlásený! Ostatní dostali notifikáciu 💪'), r.warn ? 4500 : 2600);
-      if (S.tab === 'home') renderHome(); else go('home');
-    } catch (e) { sh.querySelectorAll('[data-lv]').forEach(x => x.disabled = false); }
+    } catch (e) { undo(); }
   });
 }
 
@@ -1845,11 +1958,14 @@ function computeStats(all, key) {
     const ov = Math.min(a[2], b[2]) - Math.max(a[1], b[1]);
     if (ov > 60000) { const o = bros[b[0]] || (bros[b[0]] = { min: 0, n: 0 }); o.min += ov / 60000; o.n++; }
   }));
+  const AR = all.arch || { members: {}, bros: {} }, am = (AR.members || {})[key] || { n: 0, min: 0, best: 0 };
+  Object.keys(AR.bros || {}).forEach(k => { const o = bros[k] || (bros[k] = { min: 0, n: 0 }); o.min += AR.bros[k].min; o.n += AR.bros[k].n; });
   const top = Object.keys(bros).map(k => ({ key: k, min: bros[k].min, n: bros[k].n })).sort((a, b) => b.min - a.min).slice(0, 3);
   const m30 = now - 30 * 864e5, lb = {};
   list.forEach(s => { if (s[1] >= m30) { const o = lb[s[0]] || (lb[s[0]] = { n: 0, min: 0 }); o.n++; o.min += (s[2] - s[1]) / 60000; } });
   const leaders = Object.keys(lb).map(k => ({ key: k, n: lb[k].n, min: lb[k].min })).sort((a, b) => b.n - a.n || b.min - a.min).slice(0, 5);
-  return { streak, best, last7, total: mine.length, totalMin, avg: mine.length ? totalMin / mine.length : 0, top, leaders, trainedToday: days.has(today) };
+  const tot = mine.length + (am.n || 0), totM = totalMin + (am.min || 0);
+  return { streak, best: Math.max(best, am.best || 0), last7, total: tot, totalMin: totM, avg: tot ? totM / tot : 0, top, leaders, trainedToday: days.has(today) };
 }
 
 function renderMe() {
@@ -2088,6 +2204,7 @@ function drawAdmin(openId) {
     '<div class="grid2" style="margin-bottom:12px"><div class="stat"><b>' + money(ad.balance) + '</b><span>stav účtu</span></div><div class="stat"><b style="color:' + (pend.length ? 'var(--amb)' : 'inherit') + '">' + pend.length + '</b><span>platby na potvrdenie</span></div></div>' +
 
     '<button class="ysban" id="ysOpen" style="margin-bottom:12px"><div class="ysban-t">📊 Štatistiky gymu</div><div class="sub small">Ročný prehľad tréningov, členov a príjmov · export do PDF</div></button>' +
+    '<button class="ysban" id="archOpen" style="margin-bottom:12px;border-color:#4a4b52;box-shadow:none;background:#25262b"><div class="ysban-t">📦 Archivácia starých záznamov</div><div class="sub small">Raz ročne (v januári) uloží staré tréningy do súboru – štatistiky ostanú</div></button>' +
     (function () {
       const regs = ad.members.filter(m => m.mstatus === 'pending' && m.active);
       return sec('reg', '🆕 Nové registrácie' + (regs.length ? ' <span class="badge">' + regs.length + '</span>' : ''), regs.length ? regs.map(m =>
@@ -2137,6 +2254,7 @@ function drawAdmin(openId) {
   if (opened) { const d = document.getElementById(opened); if (d) d.open = true; }
   // bindings
   $('#ysOpen').onclick = () => openYearStats();
+  $('#archOpen').onclick = openArchive;
   document.querySelectorAll('[data-rok]').forEach(b => b.onclick = async () => { busy(b, true); try { await api('approveMember', { memberId: b.dataset.rok }); toast('Prijatý ✓ Členovi prišla notifikácia'); await afterAdmin('reg'); } catch (e) { busy(b, false); } });
   document.querySelectorAll('[data-rrej]').forEach(b => b.onclick = async () => { if (!await ask('Zamietnuť registráciu? Účet sa označí ako neaktívny a člen bude odhlásený.', 'Zamietnuť', true)) return; await api('rejectMember', { memberId: b.dataset.rrej }); toast('Zamietnuté'); await afterAdmin('reg'); });
   document.querySelectorAll('[data-start]').forEach(i => i.onchange = () => { const t = document.querySelector('[data-to="' + i.dataset.start + '"]'); if (t && i.value) t.textContent = fmtD(addMonths(i.value, +i.dataset.m)); });
@@ -2232,7 +2350,7 @@ window.__go = go; window.__close = closeSheet; window.__renew = renew; window.__
 
 /* ---------- live refresh ---------- */
 setInterval(async () => {
-  if (!S.st || document.visibilityState !== 'visible') return;
+  if (!S.st || document.visibilityState !== 'visible' || S.busyOps) return;
   try { await refresh(); } catch (e) { return; }
   if ($('#ov')) return;
   if (S.tab === 'home') renderHome();
