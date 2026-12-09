@@ -1971,7 +1971,7 @@ function computeStats(all, key) {
   const top = Object.keys(bros).map(k => ({ key: k, min: bros[k].min, n: bros[k].n })).sort((a, b) => b.min - a.min).slice(0, 3);
   const m30 = now - 30 * 864e5, lb = {};
   list.forEach(s => { if (s[1] >= m30) { const o = lb[s[0]] || (lb[s[0]] = { n: 0, min: 0 }); o.n++; o.min += (s[2] - s[1]) / 60000; } });
-  const leaders = Object.keys(lb).map(k => ({ key: k, n: lb[k].n, min: lb[k].min })).sort((a, b) => b.n - a.n || b.min - a.min).slice(0, 5);
+  const leaders = Object.keys(lb).map(k => ({ key: k, n: lb[k].n, min: lb[k].min })).sort((a, b) => b.min - a.min || b.n - a.n).slice(0, 5);   // poradie: celkový čas v gyme za 30 dní
   const tot = mine.length + (am.n || 0), totM = totalMin + (am.min || 0);
   return { streak, best: Math.max(best, am.best || 0), last7, total: tot, totalMin: totM, avg: tot ? totM / tot : 0, top, leaders, trainedToday: days.has(today) };
 }
@@ -2031,7 +2031,7 @@ function statsHtml(x) {
     }).join('') : '<p class="sub" style="margin:0">Zatiaľ si necvičil s nikým. Spoločný čas v gyme sa začne počítať od prvého check-inu.</p>') + '</div>' +
     '<h2>Najaktívnejší za 30 dní</h2><div class="card list" style="padding-top:2px;padding-bottom:2px">' + (x.leaders.length ? x.leaders.map((l, i) => {
       const m = memberByKey(l.key);
-      return '<div class="it"><div style="width:22px" class="mut num">' + (i + 1) + '.</div><div class="grow" style="font-weight:' + (l.key === S.all.me ? 800 : 600) + '">' + esc(m.name) + (l.key === S.all.me ? ' (ty)' : '') + '</div><div class="sub num">' + l.n + '× · ' + hours(l.min) + '</div></div>';
+      return '<div class="it"><div style="width:22px" class="mut num">' + (i + 1) + '.</div><div class="grow" style="font-weight:' + (l.key === S.all.me ? 800 : 600) + '">' + esc(m.name) + (l.key === S.all.me ? ' (ty)' : '') + '</div><div class="sub num"><b style="color:var(--tx)">' + hours(l.min) + '</b> · ' + l.n + '×</div></div>';
     }).join('') : '<p class="sub">Zatiaľ žiadne tréningy.</p>') + '</div>');
 }
 
